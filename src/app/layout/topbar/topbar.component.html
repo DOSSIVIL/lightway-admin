@@ -1,1 +1,146 @@
-<p>topbar works!</p>
+<header class="topbar">
+  <div class="topbar-leading">
+    <button
+      class="icon-button mobile-menu-button"
+      type="button"
+      aria-label="Ouvrir le menu"
+      (click)="menuToggle.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">menu</span>
+    </button>
+    <form class="global-search" role="search" (ngSubmit)="searchUsers()">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input
+        type="search"
+        name="globalSearch"
+        [(ngModel)]="searchText"
+        placeholder="Rechercher un utilisateur..."
+        aria-label="Rechercher un utilisateur"
+      />
+      <kbd>↵</kbd>
+    </form>
+  </div>
+
+  <div class="topbar-actions">
+    <button
+      class="icon-button theme-button"
+      type="button"
+      [attr.aria-label]="theme.theme() === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'"
+      [title]="theme.theme() === 'dark' ? 'Mode clair' : 'Mode sombre'"
+      (click)="theme.toggle()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        {{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}
+      </span>
+    </button>
+
+    <div class="notification-wrap">
+      <button
+        class="icon-button notification-button"
+        type="button"
+        aria-label="Notifications"
+        [attr.aria-expanded]="notificationOpen()"
+        (click)="toggleNotifications()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">notifications</span>
+        @if (notifications.notices().length) {
+          <span class="notification-count">{{ notifications.notices().length }}</span>
+        }
+      </button>
+      @if (notificationOpen()) {
+        <section class="notification-popover" aria-label="Centre de notifications">
+          <div class="popover-heading">
+            <strong>Notifications</strong>
+            <span>{{ notifications.notices().length }}</span>
+          </div>
+          @for (notice of notifications.notices(); track notice.id) {
+            <div class="notification-item" [class.notice-error]="notice.type === 'error'">
+              <span class="material-symbols-outlined" aria-hidden="true">
+                {{ notice.type === 'error' ? 'error' : 'check_circle' }}
+              </span>
+              <span>{{ notice.message }}</span>
+              <button
+                type="button"
+                class="dismiss-notice"
+                [attr.aria-label]="'Fermer la notification : ' + notice.message"
+                (click)="notifications.dismiss(notice.id)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">close</span>
+              </button>
+            </div>
+          } @empty {
+            <div class="notification-empty">
+              <span class="material-symbols-outlined" aria-hidden="true">notifications_none</span>
+              <strong>Tout est à jour</strong>
+              <span>Vos notifications apparaîtront ici.</span>
+            </div>
+          }
+        </section>
+      }
+    </div>
+
+    <span class="topbar-divider"></span>
+    <div class="profile-menu-wrap">
+      <button
+        class="profile-menu-trigger"
+        type="button"
+        aria-label="Ouvrir le menu du compte"
+        [attr.aria-expanded]="profileMenuOpen()"
+        (click)="toggleProfileMenu()"
+      >
+        <span class="profile-avatar">{{ userInitial }}</span>
+        <span class="profile-details">
+          <strong>Administrateur</strong>
+          <small>{{ auth.session()?.email }}</small>
+        </span>
+        <span class="material-symbols-outlined profile-chevron" aria-hidden="true">
+          {{ profileMenuOpen() ? 'keyboard_arrow_up' : 'keyboard_arrow_down' }}
+        </span>
+      </button>
+      @if (profileMenuOpen()) {
+        <section class="profile-popover" aria-label="Menu du compte">
+          <div class="menu-account">
+            <span class="profile-avatar">{{ userInitial }}</span>
+            <span class="profile-details">
+              <strong>Administrateur</strong>
+              <small>{{ auth.session()?.email }}</small>
+            </span>
+          </div>
+          <div class="menu-section">
+            <span class="menu-label">Langue / Language</span>
+            <div class="language-options">
+              <button
+                type="button"
+                [class.selected]="language.language() === 'fr'"
+                [attr.aria-pressed]="language.language() === 'fr'"
+                (click)="setLanguage('fr')"
+              >
+                <span>🇫🇷</span> Français <small>FR</small>
+              </button>
+              <button
+                type="button"
+                [class.selected]="language.language() === 'en'"
+                [attr.aria-pressed]="language.language() === 'en'"
+                (click)="setLanguage('en')"
+              >
+                <span>🇬🇧</span> English <small>EN</small>
+              </button>
+            </div>
+          </div>
+          <a
+            class="profile-menu-item"
+            routerLink="/settings"
+            (click)="profileMenuOpen.set(false)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
+            Paramètres du profil
+          </a>
+          <button class="profile-menu-item logout-item" type="button" (click)="logout()">
+            <span class="material-symbols-outlined" aria-hidden="true">logout</span>
+            Se déconnecter
+          </button>
+        </section>
+      }
+    </div>
+  </div>
+</header>

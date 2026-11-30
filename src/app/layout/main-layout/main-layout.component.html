@@ -1,1 +1,40 @@
-<p>main-layout works!</p>
+<div class="admin-shell" [class.is-collapsed]="sidebarCollapsed()">
+  <lw-sidebar
+    [mobileOpen]="mobileNavOpen()"
+    [collapsed]="sidebarCollapsed()"
+    (closeSidebar)="closeMobileNav()"
+    (collapseToggle)="toggleSidebar()"
+  />
+  <button
+    class="nav-scrim"
+    type="button"
+    aria-label="Fermer le menu"
+    [class.visible]="mobileNavOpen()"
+    (click)="closeMobileNav()"
+  ></button>
+
+  <section class="workspace">
+    <lw-topbar (menuToggle)="toggleMobileNav()" />
+    <main class="page-content">
+      <router-outlet />
+    </main>
+  </section>
+</div>
+
+<div class="toast-stack" aria-live="polite" aria-atomic="false">
+  @for (notice of notifications.notices(); track notice.id) {
+    <div class="toast" [class.toast-error]="notice.type === 'error'" role="status">
+      <span class="material-symbols-outlined" aria-hidden="true">
+        {{ notice.type === 'error' ? 'error' : 'check_circle' }}
+      </span>
+      <span>{{ notice.message }}</span>
+      <button
+        type="button"
+        [attr.aria-label]="'Fermer la notification : ' + notice.message"
+        (click)="notifications.dismiss(notice.id)"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </div>
+  }
+</div>

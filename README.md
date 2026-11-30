@@ -1,59 +1,54 @@
-# LightwayAdmin
+# LightWay Cameroon — Administration
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 22.1.6.
+Console d’administration Angular pour la gestion des comptes utilisateurs et des rôles LightWay Cameroon.
 
-## Development server
+## Démarrage local
 
-To start a local development server, run:
+1. Démarrez PostgreSQL et configurez le backend (`lightway-backend/.env`), notamment `JWT_SECRET`, `BOOTSTRAP_ADMIN_EMAIL` et `BOOTSTRAP_ADMIN_PASSWORD`.
+2. Depuis `lightway-backend`, démarrez le service utilisateurs sur le port `3001` :
 
-```bash
-ng serve
+   ```powershell
+   npm run start:users-service:dev
+   ```
+
+3. Dans un second terminal backend, démarrez la passerelle sur le port `3000` :
+
+   ```powershell
+   npm run start:gateway:dev
+   ```
+
+4. Depuis ce dossier, démarrez l’application :
+
+   ```powershell
+   npm start
+   ```
+
+5. Ouvrez `http://localhost:4200` et connectez-vous avec les identifiants de bootstrap configurés dans le backend. À la première connexion d’un compte créé par un administrateur, l’interface impose le changement du mot de passe.
+
+Le proxy de développement dans `proxy.conf.json` transmet `/api/*` à la passerelle `http://127.0.0.1:3000/*`; celle-ci achemine les requêtes vers le service utilisateurs. Aucun secret ou jeton n’est stocké dans les fichiers d’environnement du frontend. En production, configurez le reverse proxy du même domaine pour acheminer `/api` vers l’API ou remplacez `apiUrl` dans l’environnement par l’URL publique de l’API.
+
+## Fonctionnalités disponibles
+
+- Connexion, déconnexion et changement de mot de passe obligatoire.
+- Tableau de bord calculé à partir des réponses paginées des endpoints utilisateurs.
+- Consultation, recherche dans l’en-tête, filtrage, pagination, création, modification, suspension/réactivation et suppression des utilisateurs. Les actions de suspension, suppression et gestion des rôles sont masquées pour le compte actuellement connecté.
+- Consultation seule des rôles et permissions.
+- Thème clair/sombre et navigation repliable mémorisés sur l’appareil, menu de profil, préférences de langue, notifications d’opérations et shell responsive fixe.
+- Page Paramètres du profil réservée à l’interface, sans fonctionnalité de configuration pour le moment.
+
+Les autorisations restent appliquées par l’API. Une opération non permise affiche l’erreur renvoyée par le backend. Les écrans de signalements, points routiers, cartes, journal d’audit et statistiques avancées attendent les endpoints correspondants et ne sont pas simulés par le frontend.
+
+## Organisation
+
+- `features/*/data-access` : clients HTTP typés.
+- `features/*/state` : façades MVVM, état et orchestration des écrans.
+- `features/*/pages` : vues et interactions.
+- `layout` : shell d’administration, navigation et barre supérieure.
+- `core` : session, guards, intercepteur HTTP, notifications et thème.
+
+## Vérification
+
+```powershell
+npm run build
+npm test -- --watch=false
 ```
-
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
-
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
-
-```bash
-ng generate component component-name
-```
-
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
-
-```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.

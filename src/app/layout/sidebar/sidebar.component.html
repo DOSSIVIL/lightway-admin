@@ -1,1 +1,77 @@
-<p>sidebar works!</p>
+<aside
+  class="sidebar"
+  [class.mobile-open]="mobileOpen"
+  [class.is-collapsed]="collapsed"
+>
+  <div class="brand">
+    <img class="brand-logo" src="/lightway-logo.jpg" alt="LightWay" />
+    <span class="brand-text">
+      <strong>LightWay</strong>
+      <small>Administration</small>
+    </span>
+    <button
+      class="collapse-toggle"
+      type="button"
+      [attr.aria-label]="collapsed ? 'Déplier la navigation' : 'Replier la navigation'"
+      [title]="collapsed ? 'Déplier la navigation' : 'Replier la navigation'"
+      (click)="collapseToggle.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        {{ collapsed ? 'left_panel_open' : 'left_panel_close' }}
+      </span>
+    </button>
+    <button
+      class="close-nav"
+      type="button"
+      aria-label="Fermer le menu"
+      (click)="closeSidebar.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">close</span>
+    </button>
+  </div>
+
+  <div class="nav-caption">ESPACE ADMINISTRATEUR</div>
+  <nav aria-label="Navigation principale">
+    <a
+      class="nav-link"
+      routerLink="/dashboard"
+      routerLinkActive="active"
+      [routerLinkActiveOptions]="{ exact: true }"
+      title="Tableau de bord"
+      (click)="closeSidebar.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">space_dashboard</span>
+      <span>Tableau de bord</span>
+    </a>
+    <a
+      class="nav-link"
+      routerLink="/users"
+      routerLinkActive="active"
+      title="Utilisateurs"
+      (click)="closeSidebar.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">group</span>
+      <span>Utilisateurs</span>
+    </a>
+    <a
+      class="nav-link"
+      routerLink="/roles"
+      routerLinkActive="active"
+      title="Rôles et permissions"
+      (click)="closeSidebar.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+      <span>Rôles &amp; permissions</span>
+    </a>
+    <a
+      class="nav-link"
+      routerLink="/settings"
+      routerLinkActive="active"
+      title="Paramètres"
+      (click)="closeSidebar.emit()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">settings</span>
+      <span>Paramètres</span>
+    </a>
+  </nav>
+</aside>

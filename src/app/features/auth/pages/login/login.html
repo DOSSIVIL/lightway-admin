@@ -1,1 +1,91 @@
-<p>login works!</p>
+<main class="auth-page">
+  <div class="auth-topline">
+    <a class="auth-brand" routerLink="/login" aria-label="LightWay administration">
+      <img src="/lightway-logo.jpg" alt="" />
+      <span><strong>LightWay</strong><small>ADMINISTRATION</small></span>
+    </a>
+    <button
+      class="theme-toggle"
+      type="button"
+      [attr.aria-label]="theme.theme() === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'"
+      (click)="theme.toggle()"
+    >
+      <span class="material-symbols-outlined" aria-hidden="true">
+        {{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}
+      </span>
+    </button>
+  </div>
+
+  <section class="auth-card">
+    <div class="auth-emblem">
+      <span class="material-symbols-outlined" aria-hidden="true">lock_person</span>
+    </div>
+    <p class="eyebrow">ESPACE SÉCURISÉ</p>
+    <h1>Bon retour</h1>
+    <p class="auth-description">Connectez-vous à votre espace d’administration.</p>
+
+    @if (errorMessage()) {
+      <div class="auth-error" role="alert">
+        <span class="material-symbols-outlined" aria-hidden="true">error</span>
+        {{ errorMessage() }}
+      </div>
+    }
+
+    <form (ngSubmit)="submit()">
+      <label class="auth-field">
+        <span>Adresse email</span>
+        <span class="input-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="email"
+            placeholder="nom@lightway.cm"
+            autocomplete="username"
+            required
+          />
+        </span>
+      </label>
+      <label class="auth-field">
+        <span>Mot de passe</span>
+        <span class="input-wrap">
+          <span class="material-symbols-outlined" aria-hidden="true">key</span>
+          <input
+            [type]="showPassword ? 'text' : 'password'"
+            name="password"
+            [(ngModel)]="password"
+            placeholder="Votre mot de passe"
+            autocomplete="current-password"
+            required
+          />
+          <button
+            class="password-toggle"
+            type="button"
+            [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+            (click)="showPassword = !showPassword"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ showPassword ? 'visibility_off' : 'visibility' }}
+            </span>
+          </button>
+        </span>
+      </label>
+      <button class="submit-button" type="submit" [disabled]="loading()">
+        @if (loading()) {
+          <span class="loader" aria-hidden="true"></span>
+          Connexion…
+        } @else {
+          Se connecter
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+        }
+      </button>
+    </form>
+
+    <div class="auth-security">
+      <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+      Connexion protégée par LightWay Cameroon
+    </div>
+  </section>
+
+  <footer class="auth-footer">© {{ year }} LightWay Cameroon · Plateforme de gestion des services routiers</footer>
+</main>
