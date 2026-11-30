@@ -1,1 +1,124 @@
-<p>dashboard works!</p>
+<section class="welcome-banner">
+  <div class="welcome-copy">
+    <p class="eyebrow">TABLEAU DE BORD</p>
+    <h1>Bonjour, {{ administratorName }}</h1>
+    <p>Voici un aperçu de la gestion des comptes LightWay Cameroon.</p>
+  </div>
+  <div class="welcome-date">
+    <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+    <span>{{ date | date: 'EEEE d MMMM yyyy' }}</span>
+  </div>
+  <div class="banner-decoration" aria-hidden="true">
+    <span class="material-symbols-outlined">route</span>
+  </div>
+</section>
+
+<section class="metrics-grid" aria-label="Statistiques utilisateurs">
+  <article class="metric-card">
+    <div class="metric-top">
+      <span class="metric-icon total-icon material-symbols-outlined" aria-hidden="true">groups</span>
+      <span class="metric-caption">Tous comptes</span>
+    </div>
+    <strong class="metric-value">
+      @if (vm.loading()) { <span class="metric-skeleton"></span> } @else { {{ vm.overview()?.totalUsers ?? '—' }} }
+    </strong>
+    <span class="metric-footnote">Comptes enregistrés</span>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top">
+      <span class="metric-icon active-icon material-symbols-outlined" aria-hidden="true">person_check</span>
+      <span class="metric-caption">Actifs</span>
+    </div>
+    <strong class="metric-value">
+      @if (vm.loading()) { <span class="metric-skeleton"></span> } @else { {{ vm.overview()?.activeUsers ?? '—' }} }
+    </strong>
+    <span class="metric-footnote">Accès autorisé</span>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top">
+      <span class="metric-icon pending-icon material-symbols-outlined" aria-hidden="true">hourglass_top</span>
+      <span class="metric-caption">En attente</span>
+    </div>
+    <strong class="metric-value">
+      @if (vm.loading()) { <span class="metric-skeleton"></span> } @else { {{ vm.overview()?.pendingUsers ?? '—' }} }
+    </strong>
+    <span class="metric-footnote">Première connexion à effectuer</span>
+  </article>
+  <article class="metric-card">
+    <div class="metric-top">
+      <span class="metric-icon suspended-icon material-symbols-outlined" aria-hidden="true">person_off</span>
+      <span class="metric-caption">Suspendus</span>
+    </div>
+    <strong class="metric-value">
+      @if (vm.loading()) { <span class="metric-skeleton"></span> } @else { {{ vm.overview()?.suspendedUsers ?? '—' }} }
+    </strong>
+    <span class="metric-footnote">Accès temporairement bloqué</span>
+  </article>
+</section>
+
+@if (vm.error()) {
+  <div class="dashboard-error" role="alert">
+    <span class="material-symbols-outlined" aria-hidden="true">error</span>
+    {{ vm.error() }}
+    <button class="text-button" type="button" (click)="vm.load()">Réessayer</button>
+  </div>
+}
+
+<section class="dashboard-content">
+  <article class="panel recent-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Comptes récents</h2>
+        <p>Les derniers utilisateurs créés sur la plateforme.</p>
+      </div>
+      <a class="view-all" routerLink="/users">
+        Voir tous
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
+      </a>
+    </div>
+    @if (vm.overview(); as overview) {
+      @if (overview.recentUsers.length) {
+        <div class="recent-list">
+          @for (user of overview.recentUsers; track user.id) {
+            <div class="recent-row">
+              <span class="recent-avatar">{{ user.name.charAt(0).toUpperCase() }}</span>
+              <span class="recent-identity">
+                <strong>{{ user.name }}</strong>
+                <small>{{ user.email }}</small>
+              </span>
+              <span class="recent-role">{{ user.roles[0]?.label ?? 'Sans rôle' }}</span>
+              <span class="recent-date">{{ user.createdAt | date: 'd MMM yyyy' }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="recent-empty">
+          <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+          <strong>Aucun compte pour le moment</strong>
+          <span>Les nouveaux utilisateurs apparaîtront ici.</span>
+        </div>
+      }
+    } @else if (vm.loading()) {
+      <div class="recent-loading"><span class="loader"></span> Chargement des comptes…</div>
+    }
+  </article>
+
+  <aside class="panel shortcuts-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Actions rapides</h2>
+        <p>Accédez aux tâches courantes.</p>
+      </div>
+    </div>
+    <a class="shortcut" routerLink="/users">
+      <span class="shortcut-icon material-symbols-outlined" aria-hidden="true">group_add</span>
+      <span><strong>Gérer les utilisateurs</strong><small>Créer, modifier et contrôler les comptes</small></span>
+      <span class="material-symbols-outlined shortcut-arrow" aria-hidden="true">arrow_forward</span>
+    </a>
+    <a class="shortcut" routerLink="/roles">
+      <span class="shortcut-icon role-shortcut material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+      <span><strong>Consulter les rôles</strong><small>Voir les rôles et permissions configurés</small></span>
+      <span class="material-symbols-outlined shortcut-arrow" aria-hidden="true">arrow_forward</span>
+    </a>
+  </aside>
+</section>

@@ -1,1 +1,407 @@
-<p>users-list works!</p>
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">ADMINISTRATION / COMPTES</p>
+    <h1>Gestion des utilisateurs</h1>
+    <p class="page-description">
+      Gérez les accès, les rôles et les informations des comptes LightWay.
+    </p>
+  </div>
+  <button class="button button-primary" type="button" (click)="openCreate()">
+    <span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+    Nouvel utilisateur
+  </button>
+</section>
+
+<section class="panel users-panel" aria-label="Liste des utilisateurs">
+  <div class="panel-heading">
+    <div>
+      <h2>Comptes</h2>
+      <p>{{ vm.meta().total }} utilisateur(s) au total</p>
+    </div>
+    <span class="panel-icon material-symbols-outlined" aria-hidden="true">groups</span>
+  </div>
+
+  <form class="filters" (ngSubmit)="applyFilters()">
+    <label class="search-field">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <input
+        type="search"
+        name="search"
+        [(ngModel)]="searchText"
+        placeholder="Rechercher un nom ou un email"
+        aria-label="Rechercher par nom ou email"
+      />
+    </label>
+    <label class="filter-field">
+      <span class="sr-only">Filtrer par rôle</span>
+      <select name="role" [(ngModel)]="filterRole">
+        <option value="">Tous les rôles</option>
+        @for (role of roleOptions; track role.code) {
+          <option [value]="role.code">{{ role.label }}</option>
+        }
+      </select>
+    </label>
+    <label class="filter-field">
+      <span class="sr-only">Filtrer par statut</span>
+      <select name="status" [(ngModel)]="filterStatus">
+        <option value="">Tous les statuts</option>
+        <option value="ACTIVE">Actif</option>
+        <option value="PENDING">En attente</option>
+        <option value="SUSPENDED">Suspendu</option>
+      </select>
+    </label>
+    <button class="button button-secondary filter-button" type="submit">
+      Filtrer
+    </button>
+  </form>
+
+  @if (vm.error()) {
+    <div class="inline-alert" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ vm.error() }}</span>
+      <button class="text-button" type="button" (click)="vm.load()">Réessayer</button>
+    </div>
+  } @else {
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Utilisateur</th>
+            <th scope="col">Rôle(s)</th>
+            <th scope="col">Statut</th>
+            <th scope="col">Dernière connexion</th>
+            <th scope="col">Créé le</th>
+            <th scope="col"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          @if (vm.loading()) {
+            <tr>
+              <td class="table-message" colspan="6">
+                <span class="loader" aria-hidden="true"></span>
+                Chargement des comptes…
+              </td>
+            </tr>
+          } @else if (vm.users().length === 0) {
+            <tr>
+              <td class="table-message empty-state" colspan="6">
+                <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
+                <strong>Aucun utilisateur trouvé</strong>
+                <span>Modifiez vos filtres ou créez un nouveau compte.</span>
+              </td>
+            </tr>
+          } @else {
+            @for (user of vm.users(); track user.id) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <span class="avatar">{{ user.name.charAt(0).toUpperCase() }}</span>
+                    <span class="user-identity">
+                      <strong>{{ user.name }}</strong>
+                      <span>{{ user.email }}</span>
+                      @if (isCurrentUser(user)) {
+                        <span class="self-account">Votre compte</span>
+                      }
+                    </span>
+                  </div>
+                </td>
+                <td>
+                  <div class="role-list">
+                    @for (role of user.roles; track role.code) {
+                      <span class="role-chip">{{ role.label }}</span>
+                    } @empty {
+                      <span class="muted">Aucun rôle</span>
+                    }
+                  </div>
+                </td>
+                <td>
+                  <span class="status-badge" [class]=" 'status-badge status-' + user.status.toLowerCase() ">
+                    <span class="status-dot"></span>
+                    {{ statusLabel(user.status) }}
+                  </span>
+                </td>
+                <td>
+                  @if (user.lastLoginAt) {
+                    {{ user.lastLoginAt | date: 'd MMM yyyy, HH:mm' }}
+                  } @else {
+                    <span class="muted">Jamais connecté</span>
+                  }
+                </td>
+                <td>{{ user.createdAt | date: 'd MMM yyyy' }}</td>
+                <td>
+                  <div class="row-actions">
+                    @if (!isCurrentUser(user)) {
+                      <button
+                        class="icon-button"
+                        type="button"
+                        title="Gérer les rôles"
+                        [attr.aria-label]="'Gérer les rôles de ' + user.name"
+                        (click)="openRoles(user)"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">badge</span>
+                      </button>
+                    }
+                    <button
+                      class="icon-button"
+                      type="button"
+                      title="Modifier"
+                      [attr.aria-label]="'Modifier ' + user.name"
+                      (click)="openEdit(user)"
+                    >
+                      <span class="material-symbols-outlined" aria-hidden="true">edit</span>
+                    </button>
+                    @if (!isCurrentUser(user)) {
+                      <button
+                        class="icon-button"
+                        type="button"
+                        [title]="user.status === 'SUSPENDED' ? 'Activer' : 'Suspendre'"
+                        [attr.aria-label]="(user.status === 'SUSPENDED' ? 'Activer ' : 'Suspendre ') + user.name"
+                        (click)="toggleStatus(user)"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">
+                          {{ user.status === 'SUSPENDED' ? 'person_check' : 'person_off' }}
+                        </span>
+                      </button>
+                      <button
+                        class="icon-button danger-action"
+                        type="button"
+                        title="Supprimer"
+                        [attr.aria-label]="'Supprimer ' + user.name"
+                        (click)="requestDelete(user)"
+                      >
+                        <span class="material-symbols-outlined" aria-hidden="true">delete</span>
+                      </button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  <footer class="table-footer">
+    <span>
+      @if (vm.meta().total > 0) {
+        Affichage de {{ (vm.meta().page - 1) * vm.meta().limit + 1 }} à
+        {{ min(vm.meta().page * vm.meta().limit, vm.meta().total) }}
+        sur {{ vm.meta().total }}
+      } @else {
+        Aucun résultat
+      }
+    </span>
+    <div class="pagination">
+      <button
+        class="button button-page"
+        type="button"
+        [disabled]="vm.meta().page <= 1 || vm.loading()"
+        aria-label="Page précédente"
+        (click)="vm.goToPage(vm.meta().page - 1)"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+      </button>
+      @for (page of pageNumbers; track page) {
+        <button
+          class="button button-page"
+          [class.current-page]="page === vm.meta().page"
+          type="button"
+          [attr.aria-current]="page === vm.meta().page ? 'page' : null"
+          (click)="vm.goToPage(page)"
+        >
+          {{ page }}
+        </button>
+      }
+      <button
+        class="button button-page"
+        type="button"
+        [disabled]="vm.meta().page >= vm.meta().totalPages || vm.loading()"
+        aria-label="Page suivante"
+        (click)="vm.goToPage(vm.meta().page + 1)"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+      </button>
+    </div>
+  </footer>
+</section>
+
+@if (modal() === 'create' || modal() === 'edit') {
+  <div class="modal-backdrop">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="user-modal-title"
+    >
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">{{ modal() === 'create' ? 'NOUVEAU COMPTE' : 'MODIFICATION' }}</p>
+          <h2 id="user-modal-title">
+            {{ modal() === 'create' ? 'Créer un utilisateur' : 'Modifier le compte' }}
+          </h2>
+        </div>
+        <button class="icon-button" type="button" aria-label="Fermer" (click)="closeModal()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <form class="modal-form" (ngSubmit)="saveUser()">
+        <label class="form-field">
+          <span>Nom complet</span>
+          <input
+            type="text"
+            name="name"
+            [(ngModel)]="form.name"
+            minlength="2"
+            maxlength="120"
+            autocomplete="name"
+            required
+          />
+        </label>
+        <label class="form-field">
+          <span>Adresse email</span>
+          <input
+            type="email"
+            name="email"
+            [(ngModel)]="form.email"
+            maxlength="254"
+            autocomplete="email"
+            required
+          />
+        </label>
+        @if (modal() === 'create') {
+          <label class="form-field">
+            <span>Mot de passe temporaire</span>
+            <input
+              type="password"
+              name="password"
+              [(ngModel)]="form.password"
+              minlength="8"
+              maxlength="72"
+              autocomplete="new-password"
+              required
+            />
+            <small>L’utilisateur devra le changer lors de sa première connexion.</small>
+          </label>
+          <label class="form-field">
+            <span>Rôle initial</span>
+            <select name="roleCode" [(ngModel)]="form.roleCode" required>
+              <option value="" disabled>Choisir un rôle</option>
+              @for (role of roleOptions; track role.code) {
+                <option [value]="role.code">{{ role.label }}</option>
+              }
+            </select>
+          </label>
+        } @else {
+          <label class="form-field">
+            <span>Nouveau mot de passe <span class="muted">(facultatif)</span></span>
+            <input
+              type="password"
+              name="password"
+              [(ngModel)]="form.password"
+              minlength="8"
+              maxlength="72"
+              autocomplete="new-password"
+            />
+            <small>Un mot de passe défini ici devra être changé à la prochaine connexion.</small>
+          </label>
+        }
+        <div class="modal-actions">
+          <button class="button button-secondary" type="button" (click)="closeModal()">Annuler</button>
+          <button class="button button-primary" type="submit" [disabled]="vm.saving()">
+            @if (vm.saving()) { Enregistrement… } @else { Enregistrer }
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (modal() === 'roles' && activeUser(); as user) {
+  <div class="modal-backdrop">
+    <section
+      class="modal-card"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="roles-modal-title"
+    >
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">ACCÈS AU COMPTE</p>
+          <h2 id="roles-modal-title">Rôles de {{ user.name }}</h2>
+        </div>
+        <button class="icon-button" type="button" aria-label="Fermer" (click)="closeModal()">
+          <span class="material-symbols-outlined" aria-hidden="true">close</span>
+        </button>
+      </div>
+      <div class="assigned-roles">
+        @for (role of user.roles; track role.code) {
+          <div class="assigned-role">
+            <div>
+              <strong>{{ role.label }}</strong>
+              <span>{{ role.code }}</span>
+            </div>
+            <button
+              class="text-button danger-text"
+              type="button"
+              [disabled]="vm.saving() || !vm.roles().length"
+              (click)="revokeRole(user, role.code)"
+            >
+              Retirer
+            </button>
+          </div>
+        } @empty {
+          <p class="muted">Aucun rôle n’est actuellement attribué.</p>
+        }
+      </div>
+      @if (vm.rolesError()) {
+        <p class="help-alert">
+          {{ vm.rolesError() }} Les rôles système restent proposés pour l’attribution.
+        </p>
+      }
+      <form class="role-assignment" (ngSubmit)="assignRole()">
+        <label class="form-field">
+          <span>Attribuer un rôle</span>
+          <select name="assignedRole" [(ngModel)]="assignedRole" required>
+            @for (role of roleOptions; track role.code) {
+              <option [value]="role.code">{{ role.label }}</option>
+            }
+          </select>
+        </label>
+        <div class="modal-actions">
+          <button class="button button-secondary" type="button" (click)="closeModal()">Fermer</button>
+          <button class="button button-primary" type="submit" [disabled]="vm.saving() || !assignedRole">
+            Attribuer
+          </button>
+        </div>
+      </form>
+    </section>
+  </div>
+}
+
+@if (deleteTarget(); as user) {
+  <div class="modal-backdrop">
+    <section
+      class="modal-card compact-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="delete-title"
+    >
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">ACTION IRRÉVERSIBLE</p>
+          <h2 id="delete-title">Supprimer ce compte ?</h2>
+        </div>
+      </div>
+      <p class="modal-copy">
+        Le compte de <strong>{{ user.name }}</strong> sera supprimé. Cette action ne peut pas être annulée.
+      </p>
+      <div class="modal-actions">
+        <button class="button button-secondary" type="button" (click)="cancelDelete()">Annuler</button>
+        <button class="button button-danger" type="button" [disabled]="vm.saving()" (click)="confirmDelete()">
+          Supprimer
+        </button>
+      </div>
+    </section>
+  </div>
+}

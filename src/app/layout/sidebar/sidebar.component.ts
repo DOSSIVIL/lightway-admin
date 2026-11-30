@@ -1,9 +1,15 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { RouterLink, RouterLinkActive } from '@angular/router';
 
 @Component({
-  imports: [],
+  imports: [RouterLink, RouterLinkActive],
   selector: 'lw-sidebar',
-  styles: ``,
+  styleUrl: './sidebar.component.scss',
   templateUrl: './sidebar.component.html',
 })
-export class SidebarComponent {}
+export class SidebarComponent {
+  @Input() mobileOpen = false;
+  @Input() collapsed = false;
+  @Output() closeSidebar = new EventEmitter<void>();
+  @Output() collapseToggle = new EventEmitter<void>();
+}

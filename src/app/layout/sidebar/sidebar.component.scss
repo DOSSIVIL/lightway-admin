@@ -1,0 +1,259 @@
+:host {
+  display: block;
+  height: 100vh;
+  position: sticky;
+  top: 0;
+}
+
+.sidebar {
+  background: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  min-height: 0;
+  overflow-x: hidden;
+  padding: 20px 15px;
+  width: 100%;
+}
+
+.brand {
+  align-items: center;
+  display: flex;
+  gap: 11px;
+  margin: 0 7px 34px;
+  min-height: 48px;
+}
+
+.brand-logo {
+  border-radius: 50%;
+  flex: 0 0 45px;
+  height: 45px;
+  object-fit: cover;
+  object-position: center;
+  width: 45px;
+  clip-path: circle(49%);
+}
+
+.brand-text {
+  display: grid;
+  gap: 2px;
+}
+
+.brand-text strong {
+  color: #fff;
+  font-size: 1.06rem;
+  letter-spacing: -0.02em;
+}
+
+.brand-text small {
+  color: #a7b6ca;
+  font-size: 0.73rem;
+}
+
+.collapse-toggle,
+.close-nav {
+  align-items: center;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  color: #b6c4d6;
+  cursor: pointer;
+  display: inline-flex;
+  height: 38px;
+  justify-content: center;
+  width: 38px;
+}
+
+.collapse-toggle {
+  margin-left: auto;
+}
+
+.collapse-toggle:hover,
+.close-nav:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.close-nav {
+  display: none;
+}
+
+.nav-caption {
+  color: #8fa3bd;
+  font-size: 0.65rem;
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  margin: 0 10px 11px;
+}
+
+nav {
+  display: grid;
+  gap: 5px;
+}
+
+.nav-link {
+  align-items: center;
+  border-radius: 9px;
+  color: #c4cfdd;
+  display: flex;
+  font-size: 0.86rem;
+  font-weight: 550;
+  gap: 12px;
+  min-height: 46px;
+  padding: 0 12px;
+  text-decoration: none;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.nav-link .material-symbols-outlined {
+  font-size: 20px;
+}
+
+.nav-link:hover {
+  background: rgb(255 255 255 / 8%);
+  color: #fff;
+}
+
+.nav-link.active {
+  background: rgb(242 140 40 / 17%);
+  color: #ffb264;
+  font-weight: 650;
+}
+
+.nav-link.active::before {
+  background: var(--brand-orange);
+  border-radius: 0 4px 4px 0;
+  content: '';
+  height: 26px;
+  margin-left: -12px;
+  margin-right: 1px;
+  width: 3px;
+}
+
+.sidebar.is-collapsed {
+  padding-left: 9px;
+  padding-right: 9px;
+}
+
+.sidebar.is-collapsed .brand {
+  flex-direction: column;
+  gap: 10px;
+  margin: 0 0 28px;
+}
+
+.sidebar.is-collapsed .brand-logo {
+  flex-basis: 44px;
+  height: 44px;
+  width: 44px;
+}
+
+.sidebar.is-collapsed .brand-text,
+.sidebar.is-collapsed .nav-caption,
+.sidebar.is-collapsed .nav-link > span:last-child {
+  display: none;
+}
+
+.sidebar.is-collapsed .collapse-toggle {
+  margin: 0;
+}
+
+.sidebar.is-collapsed nav {
+  gap: 8px;
+}
+
+.sidebar.is-collapsed .nav-link {
+  justify-content: center;
+  padding: 0;
+  position: relative;
+}
+
+.sidebar.is-collapsed .nav-link.active::before {
+  left: 0;
+  margin: 0;
+  position: absolute;
+}
+
+@media (max-width: 880px) {
+  :host {
+    height: auto;
+    position: static;
+  }
+
+  .sidebar {
+    box-shadow: 16px 0 50px rgb(3 14 30 / 18%);
+    left: 0;
+    position: fixed;
+    top: 0;
+    transform: translateX(-105%);
+    transition: transform 190ms ease;
+    z-index: 120;
+    width: 258px;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+
+  .close-nav {
+    align-items: center;
+    background: transparent;
+    border: 0;
+    border-radius: 7px;
+    color: #cad5e2;
+    cursor: pointer;
+    display: inline-flex;
+    height: 38px;
+    justify-content: center;
+    margin-left: auto;
+    width: 38px;
+  }
+
+  .collapse-toggle {
+    display: none;
+  }
+
+  .sidebar.is-collapsed {
+    padding: 20px 15px;
+  }
+
+  .sidebar.is-collapsed .brand {
+    flex-direction: row;
+    gap: 11px;
+    margin: 0 7px 34px;
+  }
+
+  .sidebar.is-collapsed .brand-logo {
+    flex-basis: 45px;
+    height: 45px;
+    width: 45px;
+  }
+
+  .sidebar.is-collapsed .brand-text,
+  .sidebar.is-collapsed .nav-caption,
+  .sidebar.is-collapsed .nav-link > span:last-child {
+    display: initial;
+  }
+
+  .sidebar.is-collapsed .brand-text {
+    display: grid;
+  }
+
+  .sidebar.is-collapsed nav {
+    gap: 5px;
+  }
+
+  .sidebar.is-collapsed .nav-link {
+    justify-content: flex-start;
+    padding: 0 12px;
+  }
+
+  .sidebar.is-collapsed .nav-link.active::before {
+    left: auto;
+    margin-left: -12px;
+    margin-right: 1px;
+    position: static;
+  }
+}

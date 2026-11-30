@@ -1,0 +1,74 @@
+<section class="page-heading">
+  <div>
+    <p class="eyebrow">ADMINISTRATION / SÉCURITÉ</p>
+    <h1>Rôles &amp; permissions</h1>
+    <p class="page-description">
+      Consultez les rôles et les autorisations définis pour la plateforme.
+    </p>
+  </div>
+</section>
+
+<div class="security-note">
+  <span class="material-symbols-outlined" aria-hidden="true">info</span>
+  <span>
+    Cette page est consultative. La création et la modification des rôles sont gérées par l’équipe technique.
+  </span>
+</div>
+
+@if (vm.error()) {
+  <section class="access-error" role="alert">
+    <span class="error-icon material-symbols-outlined" aria-hidden="true">lock</span>
+    <div>
+      <strong>Accès aux rôles indisponible</strong>
+      <p>{{ vm.error() }}</p>
+      <small>
+        Vérifiez que votre compte possède les permissions
+        <code>role:read</code> et <code>permission:read</code>.
+      </small>
+    </div>
+    <button class="button button-secondary" type="button" (click)="vm.load()">
+      Réessayer
+    </button>
+  </section>
+} @else if (vm.loading()) {
+  <div class="loading-state"><span class="loader"></span> Chargement des rôles…</div>
+} @else if (vm.roles().length === 0) {
+  <section class="empty-state">
+    <span class="material-symbols-outlined" aria-hidden="true">admin_panel_settings</span>
+    <h2>Aucun rôle configuré</h2>
+    <p>Les rôles disponibles apparaîtront ici.</p>
+  </section>
+} @else {
+  <section class="roles-grid" aria-label="Rôles configurés">
+    @for (role of vm.roles(); track role.id) {
+      <article class="role-card">
+        <div class="role-card-top">
+          <span class="role-emblem" [class.system-emblem]="role.isSystem">
+            <span class="material-symbols-outlined" aria-hidden="true">
+              {{ role.isSystem ? 'verified_user' : 'badge' }}
+            </span>
+          </span>
+          @if (role.isSystem) {
+            <span class="system-tag">Système</span>
+          } @else {
+            <span class="custom-tag">Personnalisé</span>
+          }
+        </div>
+        <h2>{{ role.label }}</h2>
+        <p class="role-code">{{ role.code }} <span>· Niveau {{ role.level }}</span></p>
+        <p class="role-description">{{ role.description || 'Aucune description renseignée.' }}</p>
+        <div class="permission-heading">
+          <strong>Permissions</strong>
+          <span>{{ role.permissions.length }}</span>
+        </div>
+        <div class="permission-tags">
+          @for (permission of role.permissions; track permission) {
+            <code>{{ permission }}</code>
+          } @empty {
+            <span class="muted">Aucune permission associée</span>
+          }
+        </div>
+      </article>
+    }
+  </section>
+}
