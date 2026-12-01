@@ -32,6 +32,10 @@ export class UsersApi {
     return this.http.get<UsersPage>(`${this.baseUrl}/users`, { params });
   }
 
+  getById(id: string) {
+    return this.http.get<UserRecord>(`${this.baseUrl}/users/${id}`);
+  }
+
   getRoles() {
     return this.http.get<RoleRecord[]>(`${this.baseUrl}/roles`);
   }
