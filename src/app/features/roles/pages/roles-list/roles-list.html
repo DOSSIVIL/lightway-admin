@@ -16,7 +16,7 @@
   <span class="material-symbols-outlined" aria-hidden="true">info</span>
   <span>
     @if (canEdit()) {
-      Cliquez sur <strong>Modifier</strong> sous un rôle pour cocher ou décocher ses droits.
+      Cliquez sur le crayon <strong>✎</strong> sous un rôle pour cocher ou décocher ses droits.
       Le rôle Super administrateur est verrouillé pour éviter toute perte d’accès.
     } @else {
       Cette page est consultative. La modification des droits est réservée aux super administrateurs.
@@ -73,10 +73,10 @@
                         type="button"
                         [disabled]="!!editingId()"
                         [attr.aria-label]="'Modifier les droits du rôle ' + role.label"
+                        [title]="'Modifier les droits du rôle ' + role.label"
                         (click)="startEdit(role)"
                       >
                         <span class="material-symbols-outlined" aria-hidden="true">edit</span>
-                        Modifier
                       </button>
                     }
                   }

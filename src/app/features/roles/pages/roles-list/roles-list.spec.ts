@@ -43,7 +43,9 @@ describe('RolesList permission editing', () => {
     return fixture;
   };
   const buttons = (el: HTMLElement, text: string) =>
-    [...el.querySelectorAll('button')].filter(b => b.textContent?.includes(text));
+    [...el.querySelectorAll('button')].filter(
+      b => b.textContent?.includes(text) || b.getAttribute('aria-label')?.includes(text),
+    );
 
   beforeEach(() => {
     facade = {
