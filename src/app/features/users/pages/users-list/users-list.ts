@@ -118,6 +118,7 @@ export class UsersList implements OnInit {
         });
 
     if (success) {
+      this.form = this.emptyForm();
       this.closeModal();
     }
   }
