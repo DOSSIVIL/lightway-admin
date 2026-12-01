@@ -67,10 +67,27 @@ export class UsersFacade {
   }
 
   async create(request: CreateUserRequest): Promise<boolean> {
-    return this.mutate(
-      () => this.api.create(request),
-      'Le compte a été créé.',
-    );
+    this.saving.set(true);
+    try {
+      const user = await firstValueFrom(this.api.create(request));
+      try {
+        await firstValueFrom(this.api.sendWelcome(user.id, request.password));
+        this.notifications.success(
+          'Le compte a été créé et le courriel de bienvenue a été envoyé.',
+        );
+      } catch (error) {
+        this.notifications.error(
+          `Le compte a été créé, mais le courriel de bienvenue n’a pas pu être envoyé. ${getApiErrorMessage(error)}`,
+        );
+      }
+      await this.load();
+      return true;
+    } catch (error) {
+      this.notifications.error(getApiErrorMessage(error));
+      return false;
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   async update(id: string, request: UpdateUserRequest): Promise<boolean> {
@@ -110,6 +127,37 @@ export class UsersFacade {
       () => this.api.assignRole(user.id, roleCode),
       'Le rôle a été attribué.',
     );
+  }
+
+  /**
+   * Remplace le rôle d'un compte : attribue le nouveau rôle PUIS retire
+   * l'ancien (le backend exige au moins un rôle par compte).
+   */
+  async changeRole(user: UserRecord, from: RoleRecord | undefined, to: RoleRecord): Promise<boolean> {
+    this.saving.set(true);
+    try {
+      await firstValueFrom(this.api.assignRole(user.id, to.code));
+      if (from && from.code !== to.code) {
+        try {
+          await firstValueFrom(this.api.revokeRole(user.id, from.id));
+        } catch (error) {
+          this.notifications.error(
+            `Le rôle ${to.label} a été ajouté, mais l’ancien rôle (${from.label}) n’a pas pu être retiré : ${getApiErrorMessage(error)}`,
+          );
+          await this.load();
+          return false;
+        }
+      }
+      this.notifications.success(`Rôle modifié : ${to.label}.`);
+      await this.load();
+      return true;
+    } catch (error) {
+      this.notifications.error(getApiErrorMessage(error));
+      await this.load();
+      return false;
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   async revokeRole(user: UserRecord, roleId: string): Promise<boolean> {

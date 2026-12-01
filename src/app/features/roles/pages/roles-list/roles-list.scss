@@ -161,143 +161,11 @@ h1 {
   margin: 0;
 }
 
-.roles-grid {
-  display: grid;
-  gap: 16px;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.role-card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-card);
-  min-width: 0;
-  padding: 19px;
-}
-
-.role-card-top {
-  align-items: center;
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.role-emblem {
-  align-items: center;
-  background: #fff2e4;
-  border-radius: 11px;
-  color: #b65f0b;
-  display: inline-flex;
-  height: 42px;
-  justify-content: center;
-  width: 42px;
-}
-
-.role-emblem.system-emblem {
-  background: var(--brand-blue-soft);
-  color: var(--brand-blue);
-}
-
-.role-card h2 {
-  color: var(--text-strong);
-  font-size: 1rem;
-  letter-spacing: -0.02em;
-  margin-bottom: 8px;
-}
-
-.system-tag,
-.custom-tag {
-  border-radius: 30px;
-  font-size: 0.64rem;
-  font-weight: 650;
-  padding: 4px 7px;
-  white-space: nowrap;
-}
-
-.system-tag {
-  background: var(--brand-blue-soft);
-  color: var(--brand-blue);
-}
-
-.custom-tag {
-  background: #fff2e4;
-  color: #a55305;
-}
-
-.role-code {
-  color: var(--brand-blue);
-  font-size: 0.73rem;
-  font-weight: 650;
-  margin: 0 0 10px;
-}
-
-.role-code span {
-  color: var(--text-muted);
-  font-weight: 450;
-}
-
-.role-description {
-  color: var(--text-muted);
-  font-size: 0.77rem;
-  line-height: 1.48;
-  margin: 0 0 16px;
-  min-height: 38px;
-}
-
-.permission-heading {
-  align-items: center;
-  border-top: 1px solid var(--border);
-  color: var(--text);
-  display: flex;
-  font-size: 0.73rem;
-  justify-content: space-between;
-  padding-top: 12px;
-}
-
-.permission-heading span {
-  background: var(--surface-subtle);
-  border-radius: 20px;
-  color: var(--text-muted);
-  padding: 3px 8px;
-}
-
-.permission-tags {
-  align-content: flex-start;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px;
-  margin-top: 10px;
-}
-
-.permission-tags code {
-  background: var(--surface-subtle);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  color: var(--text-muted);
-  font-size: 0.63rem;
-  padding: 4px 6px;
-}
-
-.muted {
-  color: var(--text-muted);
-  font-size: 0.75rem;
-}
-
 @keyframes spin {
   to { transform: rotate(360deg); }
 }
 
-@media (max-width: 1100px) {
-  .roles-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 700px) {
-  .roles-grid {
-    grid-template-columns: 1fr;
-  }
 
   .access-error {
     align-items: flex-start;
@@ -308,4 +176,259 @@ h1 {
   .access-error .button {
     margin-left: 60px;
   }
+}
+
+// ── Matrice permissions × rôles (maquette Figma) ─────────────────────────
+.matrix-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+}
+
+.read-only {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-size: 0.8rem;
+  gap: 6px;
+  margin-bottom: 12px;
+
+  .material-symbols-outlined { font-size: 17px; }
+}
+
+.matrix-scroll {
+  overflow-x: auto;
+}
+
+.matrix {
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  min-width: 640px;
+  table-layout: fixed;
+  width: 100%;
+
+  thead th {
+    background: var(--brand-navy);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    hyphens: auto;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    padding: 10px 4px;
+    text-align: center;
+    text-transform: uppercase;
+    vertical-align: bottom;
+  }
+
+  thead th:first-child { border-radius: 8px 0 0; text-align: left; }
+  thead th:last-child { border-radius: 0 8px 0 0; }
+
+  tbody th,
+  tbody td {
+    border-bottom: 1px solid var(--border);
+    padding: 8px 6px;
+  }
+
+  tbody td { text-align: center; }
+
+  .perm-col {
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 500;
+    left: 0;
+    position: sticky;
+    width: 30%;
+    text-align: left;
+    z-index: 1;
+  }
+
+  thead .perm-col {
+    background: var(--brand-navy);
+    color: #fff;
+  }
+
+  .domain-row th {
+    align-items: center;
+    background: var(--surface-subtle);
+    color: var(--text-strong);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+      margin-right: 6px;
+      vertical-align: -3px;
+    }
+  }
+
+  tbody tr:not(.domain-row):hover,
+  tbody tr:not(.domain-row):hover .perm-col { background: var(--surface-hover); }
+}
+
+.grant {
+  align-items: center;
+  background: var(--success-soft);
+  border-radius: 50%;
+  color: var(--success);
+  display: inline-flex;
+  height: 22px;
+  justify-content: center;
+  width: 22px;
+
+  .material-symbols-outlined { font-size: 15px; font-weight: 700; }
+}
+
+.deny {
+  color: var(--text-faint);
+  font-weight: 600;
+}
+
+// ── Édition des droits (cases à cocher) ───────────────────────────────────
+.sr-only {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+.role-head {
+  align-items: center;
+  display: inline-flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.edit-role {
+  align-items: center;
+  background: rgb(255 255 255 / 12%);
+  border: 1px solid rgb(255 255 255 / 30%);
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  height: 26px;
+  justify-content: center;
+  padding: 0;
+  width: 26px;
+
+  .material-symbols-outlined { font-size: 15px; }
+
+  &:hover:not(:disabled) { background: rgb(255 255 255 / 22%); }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.4;
+  }
+}
+
+.lock {
+  color: rgb(255 255 255 / 60%);
+  display: inline-flex;
+
+  .material-symbols-outlined { font-size: 15px; }
+}
+
+.matrix thead th.active-col {
+  background: var(--brand-orange);
+}
+
+.matrix td.active-col {
+  background: color-mix(in srgb, var(--brand-orange) 9%, transparent);
+}
+
+.domain-head {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+}
+
+.toggle-domain {
+  background: none;
+  border: 0;
+  color: var(--brand-blue);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+
+  &:hover { text-decoration: underline; }
+}
+
+.perm-check {
+  accent-color: var(--brand-orange);
+  cursor: pointer;
+  height: 18px;
+  width: 18px;
+}
+
+.edit-role:focus-visible,
+.toggle-domain:focus-visible,
+.perm-check:focus-visible,
+.button:focus-visible {
+  outline: 2px solid var(--brand-blue);
+  outline-offset: 2px;
+}
+
+.edit-bar {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  bottom: 12px;
+  box-shadow: var(--shadow-float);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  margin-top: 14px;
+  padding: 12px 16px;
+  position: sticky;
+  z-index: 2;
+}
+
+.edit-summary {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  gap: 2px;
+
+  strong { color: var(--text-strong); }
+  span { color: var(--text-muted); }
+}
+
+.added { color: var(--success) !important; font-weight: 700; }
+.removed { color: var(--danger) !important; font-weight: 700; }
+.edit-error { color: var(--danger) !important; font-weight: 650; }
+
+.edit-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.button-primary {
+  background: var(--brand-orange);
+  color: #fff;
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+.button-secondary:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
 }

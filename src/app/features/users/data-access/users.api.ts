@@ -32,12 +32,23 @@ export class UsersApi {
     return this.http.get<UsersPage>(`${this.baseUrl}/users`, { params });
   }
 
+  getById(id: string) {
+    return this.http.get<UserRecord>(`${this.baseUrl}/users/${id}`);
+  }
+
   getRoles() {
     return this.http.get<RoleRecord[]>(`${this.baseUrl}/roles`);
   }
 
   create(request: CreateUserRequest) {
     return this.http.post<UserRecord>(`${this.baseUrl}/users`, request);
+  }
+
+  sendWelcome(userId: string, temporaryPassword: string) {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/mail/welcome`, {
+      userId,
+      temporaryPassword,
+    });
   }
 
   update(id: string, request: UpdateUserRequest) {

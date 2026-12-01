@@ -282,6 +282,9 @@
               required
             />
             <small>L’utilisateur devra le changer lors de sa première connexion.</small>
+            <small>
+              Le mot de passe temporaire sera envoyé au nouvel utilisateur par courriel.
+            </small>
           </label>
           <label class="form-field">
             <span>Rôle initial</span>
@@ -318,65 +321,13 @@
 }
 
 @if (modal() === 'roles' && activeUser(); as user) {
-  <div class="modal-backdrop">
-    <section
-      class="modal-card"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="roles-modal-title"
-    >
-      <div class="modal-heading">
-        <div>
-          <p class="eyebrow">ACCÈS AU COMPTE</p>
-          <h2 id="roles-modal-title">Rôles de {{ user.name }}</h2>
-        </div>
-        <button class="icon-button" type="button" aria-label="Fermer" (click)="closeModal()">
-          <span class="material-symbols-outlined" aria-hidden="true">close</span>
-        </button>
-      </div>
-      <div class="assigned-roles">
-        @for (role of user.roles; track role.code) {
-          <div class="assigned-role">
-            <div>
-              <strong>{{ role.label }}</strong>
-              <span>{{ role.code }}</span>
-            </div>
-            <button
-              class="text-button danger-text"
-              type="button"
-              [disabled]="vm.saving() || !vm.roles().length"
-              (click)="revokeRole(user, role.code)"
-            >
-              Retirer
-            </button>
-          </div>
-        } @empty {
-          <p class="muted">Aucun rôle n’est actuellement attribué.</p>
-        }
-      </div>
-      @if (vm.rolesError()) {
-        <p class="help-alert">
-          {{ vm.rolesError() }} Les rôles système restent proposés pour l’attribution.
-        </p>
-      }
-      <form class="role-assignment" (ngSubmit)="assignRole()">
-        <label class="form-field">
-          <span>Attribuer un rôle</span>
-          <select name="assignedRole" [(ngModel)]="assignedRole" required>
-            @for (role of roleOptions; track role.code) {
-              <option [value]="role.code">{{ role.label }}</option>
-            }
-          </select>
-        </label>
-        <div class="modal-actions">
-          <button class="button button-secondary" type="button" (click)="closeModal()">Fermer</button>
-          <button class="button button-primary" type="submit" [disabled]="vm.saving() || !assignedRole">
-            Attribuer
-          </button>
-        </div>
-      </form>
-    </section>
-  </div>
+  <lw-role-change-dialog
+    [user]="user"
+    [roles]="vm.roles()"
+    [saving]="vm.saving()"
+    (confirmed)="changeRole(user, $event.from, $event.to)"
+    (closed)="closeModal()"
+  />
 }
 
 @if (deleteTarget(); as user) {

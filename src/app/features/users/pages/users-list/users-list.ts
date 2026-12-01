@@ -3,6 +3,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
+import { RoleChangeDialog } from '../../components/role-change-dialog/role-change-dialog';
 import { UsersFacade } from '../../state/users.facade';
 import {
   RoleRecord,
@@ -19,7 +20,7 @@ interface UserFormValue {
 }
 
 @Component({
-  imports: [DatePipe, FormsModule],
+  imports: [DatePipe, FormsModule, RoleChangeDialog],
   selector: 'lw-users-list',
   styleUrl: './users-list.scss',
   templateUrl: './users-list.html',
@@ -118,6 +119,7 @@ export class UsersList implements OnInit {
         });
 
     if (success) {
+      this.form = this.emptyForm();
       this.closeModal();
     }
   }
@@ -161,6 +163,13 @@ export class UsersList implements OnInit {
   protected async assignRole(): Promise<void> {
     const user = this.activeUser();
     if (user && this.assignedRole && (await this.vm.assignRole(user, this.assignedRole))) {
+      this.closeModal();
+    }
+  }
+
+  /** Fenêtre « Modifier le rôle d'un compte » : nouveau rôle, puis retrait de l'ancien. */
+  protected async changeRole(user: UserRecord, from: RoleRecord | undefined, to: RoleRecord): Promise<void> {
+    if (await this.vm.changeRole(user, from, to)) {
       this.closeModal();
     }
   }
