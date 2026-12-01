@@ -67,10 +67,27 @@ export class UsersFacade {
   }
 
   async create(request: CreateUserRequest): Promise<boolean> {
-    return this.mutate(
-      () => this.api.create(request),
-      'Le compte a été créé.',
-    );
+    this.saving.set(true);
+    try {
+      const user = await firstValueFrom(this.api.create(request));
+      try {
+        await firstValueFrom(this.api.sendWelcome(user.id, request.password));
+        this.notifications.success(
+          'Le compte a été créé et le courriel de bienvenue a été envoyé.',
+        );
+      } catch (error) {
+        this.notifications.error(
+          `Le compte a été créé, mais le courriel de bienvenue n’a pas pu être envoyé. ${getApiErrorMessage(error)}`,
+        );
+      }
+      await this.load();
+      return true;
+    } catch (error) {
+      this.notifications.error(getApiErrorMessage(error));
+      return false;
+    } finally {
+      this.saving.set(false);
+    }
   }
 
   async update(id: string, request: UpdateUserRequest): Promise<boolean> {

@@ -40,6 +40,13 @@ export class UsersApi {
     return this.http.post<UserRecord>(`${this.baseUrl}/users`, request);
   }
 
+  sendWelcome(userId: string, temporaryPassword: string) {
+    return this.http.post<{ message: string }>(`${this.baseUrl}/mail/welcome`, {
+      userId,
+      temporaryPassword,
+    });
+  }
+
   update(id: string, request: UpdateUserRequest) {
     return this.http.patch<UserRecord>(`${this.baseUrl}/users/${id}`, request);
   }
