@@ -138,7 +138,15 @@ export class UsersFacade {
     try {
       await firstValueFrom(this.api.assignRole(user.id, to.code));
       if (from && from.code !== to.code) {
-        await firstValueFrom(this.api.revokeRole(user.id, from.id));
+        try {
+          await firstValueFrom(this.api.revokeRole(user.id, from.id));
+        } catch (error) {
+          this.notifications.error(
+            `Le rôle ${to.label} a été ajouté, mais l’ancien rôle (${from.label}) n’a pas pu être retiré : ${getApiErrorMessage(error)}`,
+          );
+          await this.load();
+          return false;
+        }
       }
       this.notifications.success(`Rôle modifié : ${to.label}.`);
       await this.load();

@@ -1,4 +1,4 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { afterNextRender, Component, computed, type ElementRef, input, output, signal, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { currentRoleOf, roleChange } from '../../models/role-change';
 import type { RoleRecord, UserRecord } from '../../models/users.model';
@@ -6,6 +6,7 @@ import type { RoleRecord, UserRecord } from '../../models/users.model';
 /** Fenêtre « Modifier le rôle d'un compte » (maquette Figma « modifier un role »). */
 @Component({
   imports: [FormsModule],
+  host: { '(document:keydown.escape)': 'close()' },
   selector: 'lw-role-change-dialog',
   styleUrl: './role-change-dialog.scss',
   templateUrl: './role-change-dialog.html',
@@ -27,6 +28,21 @@ export class RoleChangeDialog {
   protected readonly initials = computed(() =>
     this.user().name.split(/\s+/).filter(Boolean).slice(0, 2).map(p => p[0]?.toUpperCase()).join(''),
   );
+
+  private readonly roleSelect = viewChild<ElementRef<HTMLSelectElement>>('roleSelect');
+
+  constructor() {
+    afterNextRender(() => this.roleSelect()?.nativeElement.focus());
+  }
+
+  /** Échap, croix, Annuler ou clic hors de la fenêtre — sauf pendant l'enregistrement. */
+  close(): void {
+    if (!this.saving()) this.closed.emit();
+  }
+
+  protected onBackdrop(event: MouseEvent): void {
+    if (event.target === event.currentTarget) this.close();
+  }
 
   protected confirm(): void {
     const to = this.next();

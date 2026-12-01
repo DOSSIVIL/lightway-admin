@@ -12,6 +12,11 @@ export class RolesApi {
     return this.http.get<AdminRole[]>(`${this.baseUrl}/roles`);
   }
 
+  /** Remplace l'ensemble des droits d'un rôle (cases cochées). */
+  replacePermissions(id: string, permissionCodes: string[]) {
+    return this.http.put<AdminRole>(`${this.baseUrl}/roles/${id}/permissions`, { permissionCodes });
+  }
+
   listPermissions() {
     return this.http.get<PermissionRecord[]>(`${this.baseUrl}/permissions`);
   }

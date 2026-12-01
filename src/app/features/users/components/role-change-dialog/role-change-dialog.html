@@ -1,13 +1,18 @@
-<div class="modal-backdrop">
-  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="role-change-title">
+<div class="modal-backdrop" (click)="onBackdrop($event)">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="role-change-title" aria-describedby="role-change-intro">
     <header class="dialog-head">
       <h2 id="role-change-title">Modifier le rôle d’un compte</h2>
-      <button class="icon-button" type="button" aria-label="Fermer" (click)="closed.emit()">
+      <button class="icon-button" type="button" aria-label="Fermer" (click)="close()">
         <span class="material-symbols-outlined" aria-hidden="true">close</span>
       </button>
     </header>
 
     <div class="dialog-body">
+      <p class="intro" id="role-change-intro">
+        Choisissez le nouveau rôle de ce compte. Les droits suivent automatiquement le rôle :
+        voici ce qui changera pour cette personne.
+      </p>
+
       <div class="account">
         <span class="avatar" aria-hidden="true">{{ initials() }}</span>
         <div>
@@ -24,7 +29,7 @@
         <span class="material-symbols-outlined arrow" aria-hidden="true">arrow_forward</span>
         <label class="field">
           <span class="field-label">Nouveau rôle</span>
-          <select name="nextRole" [ngModel]="nextCode()" (ngModelChange)="nextCode.set($event)" required>
+          <select #roleSelect name="nextRole" [ngModel]="nextCode()" (ngModelChange)="nextCode.set($event)" required>
             <option value="" disabled>Choisir…</option>
             @for (role of choices(); track role.code) {
               <option [value]="role.code">{{ role.label }}</option>
@@ -36,22 +41,22 @@
       @if (next()) {
         <div class="rights">
           <div class="rights-card gained">
-            <p class="rights-title"><span class="material-symbols-outlined" aria-hidden="true">add</span> Droits gagnés</p>
+            <p class="rights-title"><span class="material-symbols-outlined" aria-hidden="true">add</span> Pourra faire en plus</p>
             <ul>
               @for (right of change().gained; track right) {
                 <li>{{ right }}</li>
               } @empty {
-                <li class="none">Aucun</li>
+                <li class="none">Rien</li>
               }
             </ul>
           </div>
           <div class="rights-card lost">
-            <p class="rights-title"><span class="material-symbols-outlined" aria-hidden="true">remove</span> Droits perdus</p>
+            <p class="rights-title"><span class="material-symbols-outlined" aria-hidden="true">remove</span> Ne pourra plus faire</p>
             <ul>
               @for (right of change().lost; track right) {
                 <li>{{ right }}</li>
               } @empty {
-                <li class="none">Aucun</li>
+                <li class="none">Rien</li>
               }
             </ul>
           </div>
@@ -59,13 +64,13 @@
 
         <p class="warning" role="note">
           <span class="material-symbols-outlined" aria-hidden="true">warning</span>
-          La modification des permissions est immédiate pour les nouvelles actions de l’utilisateur.
+          Le changement s’applique dès l’enregistrement. La personne verra ses nouveaux menus à sa prochaine connexion.
         </p>
       }
     </div>
 
     <footer class="dialog-foot">
-      <button class="button button-secondary" type="button" (click)="closed.emit()">Annuler</button>
+      <button class="button button-secondary" type="button" (click)="close()">Annuler</button>
       <button class="button button-primary" type="button" [disabled]="!next() || saving()" (click)="confirm()">
         {{ saving() ? 'Enregistrement…' : 'Confirmer le changement' }}
       </button>

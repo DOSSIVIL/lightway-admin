@@ -43,6 +43,7 @@
 
 <section class="permissions-card" aria-labelledby="my-permissions">
   <h2 id="my-permissions">Mes permissions</h2>
+  <p class="hint">Elles viennent de votre rôle. Si votre rôle change, elles se mettent à jour à votre prochaine connexion.</p>
   @for (group of permissionGroups(); track group.label) {
     <div class="perm-group">
       <p class="perm-domain">
@@ -59,6 +60,6 @@
       </ul>
     </div>
   } @empty {
-    <p class="muted">Aucune permission. Reconnectez-vous si votre rôle vient de changer.</p>
+    <p class="muted">Aucune permission pour le moment.</p>
   }
 </section>
