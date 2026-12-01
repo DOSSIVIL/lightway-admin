@@ -1,0 +1,74 @@
+<div class="modal-backdrop">
+  <section class="dialog" role="dialog" aria-modal="true" aria-labelledby="role-change-title">
+    <header class="dialog-head">
+      <h2 id="role-change-title">Modifier le rôle d’un compte</h2>
+      <button class="icon-button" type="button" aria-label="Fermer" (click)="closed.emit()">
+        <span class="material-symbols-outlined" aria-hidden="true">close</span>
+      </button>
+    </header>
+
+    <div class="dialog-body">
+      <div class="account">
+        <span class="avatar" aria-hidden="true">{{ initials() }}</span>
+        <div>
+          <strong>{{ user().name }}</strong>
+          <span>{{ user().email }}</span>
+        </div>
+      </div>
+
+      <div class="roles-row">
+        <div class="field">
+          <span class="field-label">Rôle actuel</span>
+          <span class="current">{{ current()?.label ?? 'Aucun rôle' }}</span>
+        </div>
+        <span class="material-symbols-outlined arrow" aria-hidden="true">arrow_forward</span>
+        <label class="field">
+          <span class="field-label">Nouveau rôle</span>
+          <select name="nextRole" [ngModel]="nextCode()" (ngModelChange)="nextCode.set($event)" required>
+            <option value="" disabled>Choisir…</option>
+            @for (role of choices(); track role.code) {
+              <option [value]="role.code">{{ role.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      @if (next()) {
+        <div class="rights">
+          <div class="rights-card gained">
+            <p class="rights-title"><span class="material-symbols-outlined" aria-hidden="true">add</span> Droits gagnés</p>
+            <ul>
+              @for (right of change().gained; track right) {
+                <li>{{ right }}</li>
+              } @empty {
+                <li class="none">Aucun</li>
+              }
+            </ul>
+          </div>
+          <div class="rights-card lost">
+            <p class="rights-title"><span class="material-symbols-outlined" aria-hidden="true">remove</span> Droits perdus</p>
+            <ul>
+              @for (right of change().lost; track right) {
+                <li>{{ right }}</li>
+              } @empty {
+                <li class="none">Aucun</li>
+              }
+            </ul>
+          </div>
+        </div>
+
+        <p class="warning" role="note">
+          <span class="material-symbols-outlined" aria-hidden="true">warning</span>
+          La modification des permissions est immédiate pour les nouvelles actions de l’utilisateur.
+        </p>
+      }
+    </div>
+
+    <footer class="dialog-foot">
+      <button class="button button-secondary" type="button" (click)="closed.emit()">Annuler</button>
+      <button class="button button-primary" type="button" [disabled]="!next() || saving()" (click)="confirm()">
+        {{ saving() ? 'Enregistrement…' : 'Confirmer le changement' }}
+      </button>
+    </footer>
+  </section>
+</div>
