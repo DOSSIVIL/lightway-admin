@@ -309,3 +309,101 @@ h1 {
     margin-left: 60px;
   }
 }
+
+// ── Matrice permissions × rôles (maquette Figma) ─────────────────────────
+.matrix-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow-card);
+  padding: 16px;
+}
+
+.read-only {
+  align-items: center;
+  color: var(--text-muted);
+  display: flex;
+  font-size: 0.8rem;
+  gap: 6px;
+  margin-bottom: 12px;
+
+  .material-symbols-outlined { font-size: 17px; }
+}
+
+.matrix-scroll {
+  overflow-x: auto;
+}
+
+.matrix {
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  min-width: 640px;
+  width: 100%;
+
+  thead th {
+    background: var(--brand-navy);
+    color: #fff;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 12px 10px;
+    text-align: center;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  thead th:first-child { border-radius: 8px 0 0; text-align: left; }
+  thead th:last-child { border-radius: 0 8px 0 0; }
+
+  tbody th,
+  tbody td {
+    border-bottom: 1px solid var(--border);
+    padding: 9px 10px;
+  }
+
+  tbody td { text-align: center; }
+
+  .perm-col {
+    color: var(--text);
+    font-weight: 500;
+    min-width: 260px;
+    text-align: left;
+  }
+
+  .domain-row th {
+    align-items: center;
+    background: var(--surface-subtle);
+    color: var(--text-strong);
+    font-size: 0.72rem;
+    font-weight: 750;
+    letter-spacing: 0.08em;
+    text-align: left;
+    text-transform: uppercase;
+
+    .material-symbols-outlined {
+      font-size: 16px;
+      margin-right: 6px;
+      vertical-align: -3px;
+    }
+  }
+
+  tbody tr:not(.domain-row):hover { background: var(--surface-hover); }
+}
+
+.grant {
+  align-items: center;
+  background: #e3f6ec;
+  border-radius: 50%;
+  color: #1f9d55;
+  display: inline-flex;
+  height: 22px;
+  justify-content: center;
+  width: 22px;
+
+  .material-symbols-outlined { font-size: 15px; font-weight: 700; }
+}
+
+.deny {
+  color: var(--text-faint);
+  font-weight: 600;
+}

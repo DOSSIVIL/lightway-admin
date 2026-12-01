@@ -39,36 +39,45 @@
     <p>Les rôles disponibles apparaîtront ici.</p>
   </section>
 } @else {
-  <section class="roles-grid" aria-label="Rôles configurés">
-    @for (role of vm.roles(); track role.id) {
-      <article class="role-card">
-        <div class="role-card-top">
-          <span class="role-emblem" [class.system-emblem]="role.isSystem">
-            <span class="material-symbols-outlined" aria-hidden="true">
-              {{ role.isSystem ? 'verified_user' : 'badge' }}
-            </span>
-          </span>
-          @if (role.isSystem) {
-            <span class="system-tag">Système</span>
-          } @else {
-            <span class="custom-tag">Personnalisé</span>
+  <section class="matrix-card" aria-label="Permissions par rôle">
+    <p class="read-only"><span class="material-symbols-outlined" aria-hidden="true">info</span> Lecture seule</p>
+    <div class="matrix-scroll">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th scope="col" class="perm-col">Permissions</th>
+            @for (role of matrix().roles; track role.id) {
+              <th scope="col" [title]="role.description || role.code">{{ role.label }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (group of matrix().groups; track group.domain.key) {
+            <tr class="domain-row">
+              <th scope="colgroup" [attr.colspan]="matrix().roles.length + 1">
+                <span class="material-symbols-outlined" aria-hidden="true">{{ group.domain.icon }}</span>
+                {{ group.domain.label }}
+              </th>
+            </tr>
+            @for (row of group.rows; track row.code) {
+              <tr>
+                <th scope="row" class="perm-col" [title]="row.code">{{ row.label }}</th>
+                @for (granted of row.grants; track $index) {
+                  <td>
+                    @if (granted) {
+                      <span class="grant" role="img" aria-label="Autorisé">
+                        <span class="material-symbols-outlined" aria-hidden="true">check</span>
+                      </span>
+                    } @else {
+                      <span class="deny" role="img" aria-label="Non autorisé">—</span>
+                    }
+                  </td>
+                }
+              </tr>
+            }
           }
-        </div>
-        <h2>{{ role.label }}</h2>
-        <p class="role-code">{{ role.code }} <span>· Niveau {{ role.level }}</span></p>
-        <p class="role-description">{{ role.description || 'Aucune description renseignée.' }}</p>
-        <div class="permission-heading">
-          <strong>Permissions</strong>
-          <span>{{ role.permissions.length }}</span>
-        </div>
-        <div class="permission-tags">
-          @for (permission of role.permissions; track permission) {
-            <code>{{ permission }}</code>
-          } @empty {
-            <span class="muted">Aucune permission associée</span>
-          }
-        </div>
-      </article>
-    }
+        </tbody>
+      </table>
+    </div>
   </section>
 }
