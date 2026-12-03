@@ -7,6 +7,7 @@ import type {
   PermissionRecord,
 } from '../models/role.model';
 import { RolesApi } from '../data-access/roles.api';
+import type { CreateRoleRequest } from '../models/role-form';
 
 @Injectable({ providedIn: 'root' })
 export class RolesFacade {
@@ -35,6 +36,22 @@ export class RolesFacade {
       );
     } finally {
       this.loading.set(false);
+    }
+  }
+
+  /** Crée un rôle ; il apparaît aussitôt dans la vue d'ensemble (trié par poids). */
+  async createRole(request: CreateRoleRequest): Promise<AdminRole | null> {
+    this.saving.set(true);
+    try {
+      const created = await firstValueFrom(this.api.create(request));
+      this.roles.update(roles => [...roles, created].sort((a, b) => b.level - a.level));
+      this.notifications.success(`Rôle ${created.label} créé.`);
+      return created;
+    } catch (error) {
+      this.notifications.error(getApiErrorMessage(error, 'Le rôle n’a pas pu être créé.'));
+      return null;
+    } finally {
+      this.saving.set(false);
     }
   }
 
