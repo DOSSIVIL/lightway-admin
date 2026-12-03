@@ -21,7 +21,7 @@
       }
     </div>
     <p class="email">{{ email() }}</p>
-    @if (user()?.lastLoginAt; as last) {
+    @if (profile()?.lastLoginAt; as last) {
       <p class="last-login">
         <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
         Dernière connexion : {{ last | date: 'd MMMM y à HH:mm' }}

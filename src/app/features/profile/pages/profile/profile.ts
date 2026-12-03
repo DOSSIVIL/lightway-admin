@@ -1,12 +1,12 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { firstValueFrom } from 'rxjs';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { decodeAccessToken } from '../../../../core/auth/token-claims';
 import { buildPermissionMatrix, permissionLabel } from '../../../roles/models/permission-matrix';
-import { UsersApi } from '../../../users/data-access/users.api';
-import { SYSTEM_ROLE_OPTIONS, type UserRecord } from '../../../users/models/users.model';
+import { ProfileApi } from '../../../settings/data-access/profile.api';
+import type { Profile as ProfileRecord } from '../../../settings/models/profile.model';
+import { SYSTEM_ROLE_OPTIONS } from '../../../users/models/users.model';
 
 /**
  * Page « Mon profil » (maquette Figma « profil admin ») : identité, rôle(s),
@@ -20,13 +20,13 @@ import { SYSTEM_ROLE_OPTIONS, type UserRecord } from '../../../users/models/user
 })
 export class Profile implements OnInit {
   private readonly auth = inject(AuthService);
-  private readonly usersApi = inject(UsersApi);
+  private readonly profileApi = inject(ProfileApi);
 
   protected readonly claims = computed(() => decodeAccessToken(this.auth.accessToken));
-  protected readonly user = signal<UserRecord | null>(null);
+  protected readonly profile = signal<ProfileRecord | null>(null);
 
-  protected readonly name = computed(() => this.user()?.name || this.claims()?.email || this.auth.session()?.email || '');
-  protected readonly email = computed(() => this.user()?.email ?? this.claims()?.email ?? this.auth.session()?.email ?? '');
+  protected readonly name = computed(() => this.profile()?.name || this.claims()?.email || this.auth.session()?.email || '');
+  protected readonly email = computed(() => this.profile()?.email ?? this.claims()?.email ?? this.auth.session()?.email ?? '');
   protected readonly initials = computed(() =>
     this.name().split(/[\s@.]+/).filter(Boolean).slice(0, 2).map(p => p[0]?.toUpperCase()).join(''),
   );
@@ -48,12 +48,10 @@ export class Profile implements OnInit {
   });
 
   async ngOnInit(): Promise<void> {
-    const id = this.claims()?.sub;
-    if (!id) return;
     try {
-      this.user.set(await firstValueFrom(this.usersApi.getById(id)));
+      this.profile.set(await this.profileApi.getCurrentProfile());
     } catch {
-      // Sans le droit user:read, le profil s'affiche avec les données du jeton.
+      // Fall back to the authenticated session claims if profile data is unavailable.
     }
   }
 }
