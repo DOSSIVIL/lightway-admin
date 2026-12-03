@@ -1,0 +1,406 @@
+// Onglet « Attribuer un rôle ». Couleurs : variables du thème uniquement
+// (mode sombre automatique). Grand écran : lignes en colonnes ; téléphone :
+// une carte par compte.
+:host {
+  display: block;
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+  padding: 22px;
+}
+
+.panel-head {
+  align-items: flex-start;
+  display: flex;
+  gap: 16px;
+  justify-content: space-between;
+  margin-bottom: 16px;
+
+  h2 {
+    color: var(--text-strong);
+    font-size: 1.02rem;
+    margin: 0 0 4px;
+  }
+
+  p {
+    color: var(--text-muted);
+    font-size: 0.8rem;
+    margin: 0;
+  }
+}
+
+.total {
+  background: var(--brand-blue-soft);
+  border-radius: 100px;
+  color: var(--brand-blue);
+  flex: 0 0 auto;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 11px;
+}
+
+// ── Filtres ──
+.filters {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) 220px;
+  margin-bottom: 14px;
+}
+
+.search {
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+
+  &:focus-within {
+    border-color: var(--brand-blue);
+    box-shadow: 0 0 0 3px var(--brand-blue-soft);
+  }
+
+  .material-symbols-outlined {
+    color: var(--text-faint);
+    font-size: 20px;
+  }
+
+  input {
+    background: transparent;
+    border: 0;
+    color: var(--text-strong);
+    flex: 1;
+    min-height: 42px;
+    min-width: 0;
+    outline: none;
+
+    &::placeholder {
+      color: var(--text-faint);
+    }
+  }
+}
+
+.role-filter select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text-strong);
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 12px;
+  width: 100%;
+}
+
+// ── Liste ──
+.accounts {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  list-style: none;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  transition: opacity 140ms ease;
+
+  &.busy {
+    opacity: 0.6;
+    pointer-events: none;
+  }
+}
+
+.account {
+  align-items: center;
+  display: grid;
+  gap: 14px;
+  grid-template-columns: minmax(200px, 1.4fr) minmax(0, 1.2fr) 110px 190px;
+  padding: 12px 16px;
+
+  & + & {
+    border-top: 1px solid var(--border);
+  }
+
+  &:hover {
+    background: var(--surface-hover);
+  }
+
+  &.locked {
+    background: var(--surface-subtle);
+  }
+}
+
+.identity {
+  align-items: center;
+  display: flex;
+  gap: 11px;
+  min-width: 0;
+}
+
+.avatar {
+  align-items: center;
+  background: var(--brand-blue-soft);
+  border-radius: 50%;
+  color: var(--brand-blue);
+  display: inline-flex;
+  flex: 0 0 38px;
+  font-size: 0.85rem;
+  font-weight: 750;
+  height: 38px;
+  justify-content: center;
+
+  &.admin {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+}
+
+.names {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+
+  strong {
+    color: var(--text-strong);
+    font-size: 0.87rem;
+    font-weight: 650;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  span {
+    color: var(--text-muted);
+    font-size: 0.77rem;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  min-width: 0;
+}
+
+.chip {
+  background: var(--brand-blue-soft);
+  border-radius: 100px;
+  color: var(--brand-blue);
+  font-size: 0.72rem;
+  font-weight: 650;
+  padding: 4px 9px;
+  white-space: nowrap;
+
+  &.chip-admin {
+    background: var(--danger-soft);
+    color: var(--danger);
+  }
+
+  &.chip-empty {
+    background: var(--surface-subtle);
+    color: var(--text-faint);
+  }
+}
+
+.status {
+  align-items: center;
+  display: inline-flex;
+  font-size: 0.76rem;
+  font-weight: 650;
+  gap: 6px;
+  white-space: nowrap;
+
+  .dot {
+    background: currentColor;
+    border-radius: 50%;
+    height: 7px;
+    width: 7px;
+  }
+
+  &[data-status='ACTIVE'] { color: var(--success); }
+  &[data-status='PENDING'] { color: var(--warning); }
+  &[data-status='SUSPENDED'] { color: var(--danger); }
+}
+
+.action {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.change {
+  min-height: 38px;
+  padding: 0 12px;
+  white-space: nowrap;
+
+  .material-symbols-outlined {
+    font-size: 18px;
+  }
+}
+
+.lock {
+  align-items: center;
+  color: var(--text-muted);
+  display: inline-flex;
+  font-size: 0.74rem;
+  font-weight: 600;
+  gap: 6px;
+  text-align: right;
+
+  .material-symbols-outlined {
+    color: var(--text-faint);
+    font-size: 18px;
+  }
+}
+
+// ── États ──
+.message {
+  align-items: center;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  color: var(--text-muted);
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  min-height: 140px;
+  padding: 20px;
+  text-align: center;
+
+  &.error {
+    background: var(--danger-soft);
+    border-color: transparent;
+    color: var(--danger);
+    flex-wrap: wrap;
+  }
+}
+
+.loader {
+  animation: spin 800ms linear infinite;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  border-top-color: var(--brand-blue);
+  height: 18px;
+  width: 18px;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+// ── Pagination ──
+.pagination {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.page {
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 650;
+  height: 36px;
+  min-width: 36px;
+
+  &:hover:not(:disabled) {
+    background: var(--surface-subtle);
+  }
+
+  &.current {
+    background: var(--brand-blue);
+    color: var(--surface);
+  }
+}
+
+.sr-only {
+  border: 0;
+  clip: rect(0 0 0 0);
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+// ── Écran moyen : statut sous l'identité ──
+@media (max-width: 1100px) {
+  .account {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .status {
+    display: none;
+  }
+}
+
+// ── Téléphone : une carte par compte ──
+@media (max-width: 720px) {
+  .panel {
+    padding: 16px;
+  }
+
+  .panel-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .accounts {
+    border: 0;
+    display: grid;
+    gap: 10px;
+    overflow: visible;
+  }
+
+  .account {
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      'identity status'
+      'roles roles'
+      'action action';
+    padding: 14px;
+
+    & + & {
+      border-top: 1px solid var(--border);
+    }
+  }
+
+  .identity { grid-area: identity; }
+  .roles { grid-area: roles; }
+  .action { grid-area: action; justify-content: stretch; }
+
+  .status {
+    align-self: start;
+    display: inline-flex;
+    grid-area: status;
+  }
+
+  .change {
+    width: 100%;
+  }
+
+  .lock {
+    background: var(--surface);
+    border-radius: 8px;
+    justify-content: center;
+    padding: 9px;
+    width: 100%;
+  }
+}

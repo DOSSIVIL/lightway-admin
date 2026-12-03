@@ -3,15 +3,64 @@
     <p class="eyebrow">ADMINISTRATION / SÉCURITÉ</p>
     <h1>Rôles &amp; permissions</h1>
     <p class="page-description">
-      @if (canEdit()) {
-        Définissez ce que chaque rôle peut faire sur la plateforme.
-      } @else {
-        Consultez les rôles et les autorisations définis pour la plateforme.
+      @switch (tab()) {
+        @case ('create') { Définissez un nouveau rôle, son poids et ses permissions. }
+        @case ('assign') { Changez le rôle des comptes existants. }
+        @default {
+          @if (canEdit()) {
+            Définissez ce que chaque rôle peut faire sur la plateforme.
+          } @else {
+            Consultez les rôles et les autorisations définis pour la plateforme.
+          }
+        }
       }
     </p>
   </div>
 </section>
 
+@if (tabs().length > 1) {
+  <div class="tabs" role="tablist" aria-label="Sections de la page" (keydown)="onTabKey($event)">
+    @for (t of tabs(); track t.key; let i = $index) {
+      <button
+        class="tab"
+        type="button"
+        role="tab"
+        [id]="'tab-' + t.key"
+        [attr.aria-selected]="tab() === t.key"
+        [attr.aria-controls]="'panel-' + t.key"
+        [attr.tabindex]="tab() === t.key ? 0 : -1"
+        [disabled]="!!editingId() && tab() !== t.key"
+        [title]="editingId() && tab() !== t.key ? 'Enregistrez ou annulez la modification en cours' : t.label"
+        (click)="selectTab(t.key)"
+      >
+        <span class="tab-num" aria-hidden="true">{{ i + 1 }}</span>
+        <span class="material-symbols-outlined" aria-hidden="true">{{ t.icon }}</span>
+        <span class="tab-label">{{ t.label }}</span>
+        <span class="tab-short" aria-hidden="true">{{ t.short }}</span>
+      </button>
+    }
+  </div>
+}
+
+@if (tab() === 'create') {
+  <div role="tabpanel" id="panel-create" aria-labelledby="tab-create">
+    @if (vm.loading()) {
+      <div class="loading-state"><span class="loader"></span> Chargement des permissions…</div>
+    } @else {
+      <lw-role-create
+        [actorPermissions]="actorPermissions()"
+        [superAdmin]="isSuperAdmin()"
+        [maxLevel]="maxLevel()"
+        (created)="onCreated()"
+      />
+    }
+  </div>
+} @else if (tab() === 'assign') {
+  <div role="tabpanel" id="panel-assign" aria-labelledby="tab-assign">
+    <lw-role-assign [actorRoles]="actorRoles()" [actorId]="claims()?.sub ?? null" />
+  </div>
+} @else {
+<div role="tabpanel" id="panel-overview" aria-labelledby="tab-overview">
 <div class="security-note">
   <span class="material-symbols-outlined" aria-hidden="true">info</span>
   <span>
@@ -165,4 +214,6 @@
       </div>
     }
   </section>
+}
+</div>
 }
