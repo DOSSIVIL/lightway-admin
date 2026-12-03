@@ -25,7 +25,18 @@
     </div>
   } @else if (profile(); as currentProfile) {
     <section class="profile-banner" aria-labelledby="profile-name">
-      <div class="profile-avatar">{{ initials(currentProfile.name) }}</div>
+      <div class="profile-avatar">
+        @if (currentProfile.avatarUrl && !avatarFailed()) {
+          <img
+            [src]="currentProfile.avatarUrl"
+            [alt]="'Photo de profil de ' + currentProfile.name"
+            referrerpolicy="no-referrer"
+            (error)="onAvatarError()"
+          />
+        } @else {
+          {{ initials(currentProfile.name) }}
+        }
+      </div>
       <div class="profile-identity">
         <p class="banner-kicker">VOTRE COMPTE LIGHTWAY</p>
         <h2 id="profile-name">{{ currentProfile.name }}</h2>

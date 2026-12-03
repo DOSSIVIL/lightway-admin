@@ -96,6 +96,13 @@ h1 {
   justify-content: center;
   position: relative;
   z-index: 1;
+
+  img {
+    border-radius: inherit;
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
 }
 
 .profile-identity {

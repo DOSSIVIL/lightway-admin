@@ -11,6 +11,7 @@ export interface Profile {
   id: string;
   name: string;
   email: string;
+  avatarUrl: string | null;
   status: ProfileStatus;
   mustChangePassword: boolean;
   firstLoginAt: string | null;

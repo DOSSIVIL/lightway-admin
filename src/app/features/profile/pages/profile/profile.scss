@@ -51,8 +51,15 @@ h1 {
   font-weight: 750;
   height: 72px;
   justify-content: center;
+  overflow: hidden;
   position: relative;
   width: 72px;
+
+  img {
+    height: 100%;
+    object-fit: cover;
+    width: 100%;
+  }
 }
 
 .online {

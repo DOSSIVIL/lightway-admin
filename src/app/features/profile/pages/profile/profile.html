@@ -5,7 +5,16 @@
 
 <section class="identity-card">
   <span class="avatar" aria-hidden="true">
-    {{ initials() }}
+    @if (profile()?.avatarUrl && !avatarFailed()) {
+      <img
+        [src]="profile()?.avatarUrl"
+        alt=""
+        referrerpolicy="no-referrer"
+        (error)="onAvatarError()"
+      />
+    } @else {
+      {{ initials() }}
+    }
     <span class="online"></span>
   </span>
   <div class="identity">

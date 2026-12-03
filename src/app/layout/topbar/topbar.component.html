@@ -88,7 +88,18 @@
         [attr.aria-expanded]="profileMenuOpen()"
         (click)="toggleProfileMenu()"
       >
-        <span class="profile-avatar">{{ userInitial }}</span>
+        <span class="profile-avatar">
+          @if (profile()?.avatarUrl && !avatarFailed()) {
+            <img
+              [src]="profile()?.avatarUrl"
+              alt=""
+              referrerpolicy="no-referrer"
+              (error)="onAvatarError()"
+            />
+          } @else {
+            {{ userInitial }}
+          }
+        </span>
         <span class="profile-details">
           <strong>Administrateur</strong>
           <small>{{ auth.session()?.email }}</small>
@@ -100,7 +111,18 @@
       @if (profileMenuOpen()) {
         <section class="profile-popover" aria-label="Menu du compte">
           <div class="menu-account">
-            <span class="profile-avatar">{{ userInitial }}</span>
+            <span class="profile-avatar">
+              @if (profile()?.avatarUrl && !avatarFailed()) {
+                <img
+                  [src]="profile()?.avatarUrl"
+                  alt=""
+                  referrerpolicy="no-referrer"
+                  (error)="onAvatarError()"
+                />
+              } @else {
+                {{ userInitial }}
+              }
+            </span>
             <span class="profile-details">
               <strong>Administrateur</strong>
               <small>{{ auth.session()?.email }}</small>

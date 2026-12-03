@@ -24,6 +24,7 @@ export class Profile implements OnInit {
 
   protected readonly claims = computed(() => decodeAccessToken(this.auth.accessToken));
   protected readonly profile = signal<ProfileRecord | null>(null);
+  protected readonly avatarFailed = signal(false);
 
   protected readonly name = computed(() => this.profile()?.name || this.claims()?.email || this.auth.session()?.email || '');
   protected readonly email = computed(() => this.profile()?.email ?? this.claims()?.email ?? this.auth.session()?.email ?? '');
@@ -50,8 +51,13 @@ export class Profile implements OnInit {
   async ngOnInit(): Promise<void> {
     try {
       this.profile.set(await this.profileApi.getCurrentProfile());
+      this.avatarFailed.set(false);
     } catch {
       // Fall back to the authenticated session claims if profile data is unavailable.
     }
+  }
+
+  protected onAvatarError(): void {
+    this.avatarFailed.set(true);
   }
 }

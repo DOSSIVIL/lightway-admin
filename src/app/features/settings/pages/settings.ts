@@ -24,6 +24,7 @@ export class Settings implements OnInit {
   protected readonly passwordError = signal('');
   protected readonly passwordSuccess = signal('');
   protected readonly theme = inject(ThemeService);
+  protected readonly avatarFailed = signal(false);
   protected currentPassword = '';
   protected newPassword = '';
   protected confirmPassword = '';
@@ -40,6 +41,7 @@ export class Settings implements OnInit {
     this.profileError.set('');
     try {
       this.profile.set(await this.profileApi.getCurrentProfile());
+      this.avatarFailed.set(false);
     } catch (error) {
       this.profileError.set(
         getApiErrorMessage(error, 'Impossible de charger votre profil.'),
@@ -63,6 +65,10 @@ export class Settings implements OnInit {
       .map((part) => part.charAt(0))
       .join('')
       .toUpperCase();
+  }
+
+  protected onAvatarError(): void {
+    this.avatarFailed.set(true);
   }
 
   protected async submitPassword(): Promise<void> {
