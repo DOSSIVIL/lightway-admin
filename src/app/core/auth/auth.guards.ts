@@ -16,9 +16,12 @@ export const authenticatedGuard: CanActivateFn = () => {
   return true;
 };
 
-export const guestGuard: CanActivateFn = () => {
+export const guestGuard: CanActivateFn = (route) => {
   const session = inject(AuthService).session();
   const router = inject(Router);
+  if (route.queryParamMap.has('oauth_code') || route.queryParamMap.has('oauth_error')) {
+    return true;
+  }
   if (!session) {
     return true;
   }

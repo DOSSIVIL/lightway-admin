@@ -14,7 +14,19 @@ export class AuthFacade {
     );
     this.authService.saveSession({
       accessToken: response.accessToken,
-      email: email.trim().toLowerCase(),
+      email: response.email,
+      mustChangePassword: response.mustChangePassword,
+    });
+    return response.mustChangePassword;
+  }
+
+  async exchangeGoogleCode(code: string): Promise<boolean> {
+    const response = await firstValueFrom(
+      this.authApi.exchangeGoogleCode(code),
+    );
+    this.authService.saveSession({
+      accessToken: response.accessToken,
+      email: response.email,
       mustChangePassword: response.mustChangePassword,
     });
     return response.mustChangePassword;

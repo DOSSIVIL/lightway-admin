@@ -4,6 +4,7 @@ export interface LoginRequest {
 }
 
 export interface LoginResponse {
+  email: string;
   accessToken: string;
   tokenType: 'Bearer';
   expiresIn: number;
@@ -13,6 +14,15 @@ export interface LoginResponse {
 export interface ChangePasswordRequest {
   currentPassword: string;
   newPassword: string;
+}
+
+export interface PasswordResetRequest {
+  email: string;
+}
+
+export interface ConfirmPasswordResetRequest {
+  token: string;
+  password: string;
 }
 
 export interface AuthSession {

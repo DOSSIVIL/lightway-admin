@@ -1,0 +1,243 @@
+<section class="settings-page">
+  <header class="page-heading">
+    <div>
+      <p class="eyebrow">ESPACE PERSONNEL</p>
+      <h1>Mon profil &amp; paramètres</h1>
+      <p class="page-intro">
+        Gérez vos informations, votre sécurité et vos préférences d’affichage.
+      </p>
+    </div>
+    <span class="heading-mark material-symbols-outlined" aria-hidden="true">manage_accounts</span>
+  </header>
+
+  @if (profileError()) {
+    <div class="feedback feedback-error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ profileError() }}</span>
+      <button class="retry-button" type="button" (click)="loadProfile()">Réessayer</button>
+    </div>
+  }
+
+  @if (loading()) {
+    <div class="loading-panel" role="status">
+      <span class="loader" aria-hidden="true"></span>
+      Chargement de votre profil…
+    </div>
+  } @else if (profile(); as currentProfile) {
+    <section class="profile-banner" aria-labelledby="profile-name">
+      <div class="profile-avatar">{{ initials(currentProfile.name) }}</div>
+      <div class="profile-identity">
+        <p class="banner-kicker">VOTRE COMPTE LIGHTWAY</p>
+        <h2 id="profile-name">{{ currentProfile.name }}</h2>
+        <p>{{ currentProfile.email }}</p>
+      </div>
+      <span class="account-status" [class.status-suspended]="currentProfile.status === 'SUSPENDED'">
+        <span class="status-dot"></span>
+        {{ currentProfile.status === 'ACTIVE' ? 'Compte actif' : currentProfile.status === 'PENDING' ? 'En attente' : 'Suspendu' }}
+      </span>
+    </section>
+
+    @if (currentProfile.mustChangePassword) {
+      <div class="feedback feedback-warning" role="status">
+        <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+        Pour sécuriser votre compte, veuillez définir un nouveau mot de passe.
+      </div>
+    }
+
+    <div class="settings-grid">
+      <section class="settings-card profile-card" aria-labelledby="personal-title">
+        <div class="section-heading">
+          <span class="section-icon profile-icon material-symbols-outlined" aria-hidden="true">badge</span>
+          <div>
+            <h2 id="personal-title">Informations personnelles</h2>
+            <p>Les informations associées à votre compte.</p>
+          </div>
+        </div>
+
+        <dl class="profile-details">
+          <div class="detail-item">
+            <dt>Nom complet</dt>
+            <dd>{{ currentProfile.name }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Adresse e-mail</dt>
+            <dd>{{ currentProfile.email }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Compte créé le</dt>
+            <dd>{{ currentProfile.createdAt | date: 'd MMMM y' : '' : 'fr' }}</dd>
+          </div>
+          <div class="detail-item">
+            <dt>Dernière connexion</dt>
+            <dd>
+              @if (currentProfile.lastLoginAt) {
+                {{ currentProfile.lastLoginAt | date: 'd MMMM y, HH:mm' : '' : 'fr' }}
+              } @else {
+                <span class="muted-value">Aucune connexion enregistrée</span>
+              }
+            </dd>
+          </div>
+          <div class="detail-item">
+            <dt>Nombre de connexions</dt>
+            <dd>{{ currentProfile.loginCount }}</dd>
+          </div>
+        </dl>
+
+        <div class="roles-section">
+          <div class="roles-heading">
+            <div>
+              <h3>Vos rôles</h3>
+              <p>Les accès associés à votre compte.</p>
+            </div>
+            <span class="role-count">
+              {{ currentProfile.roles.length }}
+              {{ currentProfile.roles.length === 1 ? 'rôle' : 'rôles' }}
+            </span>
+          </div>
+          @if (currentProfile.roles.length) {
+            <div class="role-list">
+              @for (role of currentProfile.roles; track role.code) {
+                <article class="role-card">
+                  <span class="role-card-icon material-symbols-outlined" aria-hidden="true">verified_user</span>
+                  <div class="role-card-info">
+                    <strong>{{ role.label }}</strong>
+                    <span>Code : {{ role.code }}</span>
+                    @if (role.expiresAt) {
+                      <small>Valide jusqu’au {{ role.expiresAt | date: 'd MMMM y' : '' : 'fr' }}</small>
+                    }
+                  </div>
+                  <span class="role-active">Actif</span>
+                </article>
+              }
+            </div>
+          } @else {
+            <p class="roles-empty">Aucun rôle actif n’est attribué à ce compte.</p>
+          }
+        </div>
+      </section>
+
+      <div class="settings-aside">
+        <section class="settings-card appearance-card" aria-labelledby="appearance-title">
+          <div class="section-heading">
+            <span class="section-icon appearance-icon material-symbols-outlined" aria-hidden="true">contrast</span>
+            <div>
+              <h2 id="appearance-title">Apparence</h2>
+              <p>Choisissez le thème de votre interface.</p>
+            </div>
+          </div>
+          <fieldset class="theme-options">
+            <legend class="theme-label">Thème de l’interface</legend>
+            <div class="theme-choice-grid">
+              <label class="theme-option" [class.selected]="theme.preference() === 'system'">
+                <input
+                  type="radio"
+                  name="themePreference"
+                  value="system"
+                  [ngModel]="theme.preference()"
+                  (ngModelChange)="setTheme($event)"
+                />
+                <span class="choice-radio" aria-hidden="true"></span>
+                <span class="material-symbols-outlined theme-option-icon" aria-hidden="true">devices</span>
+                <strong>Auto</strong>
+                <small>Suivre l’appareil</small>
+              </label>
+              <label class="theme-option" [class.selected]="theme.preference() === 'light'">
+                <input
+                  type="radio"
+                  name="themePreference"
+                  value="light"
+                  [ngModel]="theme.preference()"
+                  (ngModelChange)="setTheme($event)"
+                />
+                <span class="choice-radio" aria-hidden="true"></span>
+                <span class="material-symbols-outlined theme-option-icon" aria-hidden="true">light_mode</span>
+                <strong>Clair</strong>
+                <small>Fond lumineux</small>
+              </label>
+              <label class="theme-option" [class.selected]="theme.preference() === 'dark'">
+                <input
+                  type="radio"
+                  name="themePreference"
+                  value="dark"
+                  [ngModel]="theme.preference()"
+                  (ngModelChange)="setTheme($event)"
+                />
+                <span class="choice-radio" aria-hidden="true"></span>
+                <span class="material-symbols-outlined theme-option-icon" aria-hidden="true">dark_mode</span>
+                <strong>Sombre</strong>
+                <small>Fond assombri</small>
+              </label>
+            </div>
+          </fieldset>
+          <p class="field-hint">Votre choix est enregistré sur cet appareil.</p>
+        </section>
+
+        <section class="settings-card security-card" aria-labelledby="security-title">
+          <div class="section-heading">
+            <span class="section-icon security-icon material-symbols-outlined" aria-hidden="true">shield_lock</span>
+            <div>
+              <h2 id="security-title">Sécurité</h2>
+              <p>Modifiez votre mot de passe de connexion.</p>
+            </div>
+          </div>
+
+          @if (passwordError()) {
+            <div class="form-feedback form-error" role="alert">{{ passwordError() }}</div>
+          }
+          @if (passwordSuccess()) {
+            <div class="form-feedback form-success" role="status">{{ passwordSuccess() }}</div>
+          }
+
+          <form class="password-form" (ngSubmit)="submitPassword()">
+            <label class="form-field">
+              <span>Mot de passe actuel</span>
+              <input
+                type="password"
+                name="currentPassword"
+                [(ngModel)]="currentPassword"
+                minlength="8"
+                maxlength="72"
+                autocomplete="current-password"
+                required
+              />
+            </label>
+            <label class="form-field">
+              <span>Nouveau mot de passe</span>
+              <input
+                type="password"
+                name="newPassword"
+                [(ngModel)]="newPassword"
+                minlength="8"
+                maxlength="72"
+                autocomplete="new-password"
+                required
+              />
+            </label>
+            <label class="form-field">
+              <span>Confirmer le nouveau mot de passe</span>
+              <input
+                type="password"
+                name="confirmPassword"
+                [(ngModel)]="confirmPassword"
+                minlength="8"
+                maxlength="72"
+                autocomplete="new-password"
+                required
+              />
+            </label>
+            <p class="field-hint">Utilisez au moins 8 caractères.</p>
+            <button class="button button-primary save-password" type="submit" [disabled]="passwordLoading()">
+              @if (passwordLoading()) {
+                <span class="loader" aria-hidden="true"></span>
+                Mise à jour…
+              } @else {
+                <span class="material-symbols-outlined" aria-hidden="true">lock_reset</span>
+                Mettre à jour le mot de passe
+              }
+            </button>
+          </form>
+        </section>
+      </div>
+    </div>
+  }
+</section>

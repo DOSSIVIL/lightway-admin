@@ -21,6 +21,13 @@ export const routes: Routes = [
       ),
   },
   {
+    path: 'reset-password',
+    loadComponent: () =>
+      import('./features/auth/pages/reset-password/reset-password').then(
+        (module) => module.ResetPassword,
+      ),
+  },
+  {
     path: '',
     canActivate: [authenticatedGuard],
     loadComponent: () =>
@@ -35,9 +42,9 @@ export const routes: Routes = [
       },
       {
         path: 'dashboard',
-        loadComponent: () =>
-          import('./features/dashboard/pages/dashboard/dashboard').then(
-            (module) => module.Dashboard,
+        loadChildren: () =>
+          import('./features/dashboard/dashboard.routes').then(
+            (module) => module.dashboardRoutes,
           ),
       },
       {

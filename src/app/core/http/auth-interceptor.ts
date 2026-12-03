@@ -5,6 +5,9 @@ import { AuthService } from '../auth/auth.service';
 
 const PUBLIC_ENDPOINTS = [
   '/auth/login',
+  '/auth/google/exchange',
+  '/auth/password-reset',
+  '/auth/password-reset/confirm',
   '/mail/reset-password',
   '/mail/reset-password/confirm',
 ];

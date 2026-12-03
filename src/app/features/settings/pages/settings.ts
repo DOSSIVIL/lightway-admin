@@ -1,30 +1,99 @@
-import { Component } from '@angular/core';
+import { DatePipe, registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
+import { Component, inject, OnInit, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { getApiErrorMessage } from '../../../core/http/api-error';
+import { ThemeService } from '../../../core/services/theme.service';
+import { AuthFacade } from '../../auth/state/auth.facade';
+import { ProfileApi } from '../data-access/profile.api';
+import type { Profile } from '../models/profile.model';
+
+registerLocaleData(localeFr);
 
 @Component({
+  imports: [DatePipe, FormsModule],
   selector: 'lw-settings',
-  template: `
-    <section class="page-heading">
-      <div>
-        <p class="eyebrow">ADMINISTRATION</p>
-        <h1>Paramètres</h1>
-      </div>
-    </section>
-  `,
-  styles: `
-    :host { display: block; }
-    .eyebrow {
-      color: var(--brand-blue);
-      font-size: 0.68rem;
-      font-weight: 750;
-      letter-spacing: 0.13em;
-      margin: 0 0 9px;
-    }
-    h1 {
-      color: var(--text-strong);
-      font-size: clamp(1.7rem, 3vw, 2.1rem);
-      letter-spacing: -0.04em;
-      margin: 0;
-    }
-  `,
+  styleUrl: './settings.scss',
+  templateUrl: './settings.html',
 })
-export class Settings {}
+export class Settings implements OnInit {
+  protected readonly profile = signal<Profile | null>(null);
+  protected readonly loading = signal(true);
+  protected readonly profileError = signal('');
+  protected readonly passwordLoading = signal(false);
+  protected readonly passwordError = signal('');
+  protected readonly passwordSuccess = signal('');
+  protected readonly theme = inject(ThemeService);
+  protected currentPassword = '';
+  protected newPassword = '';
+  protected confirmPassword = '';
+
+  private readonly profileApi = inject(ProfileApi);
+  private readonly authFacade = inject(AuthFacade);
+
+  ngOnInit(): void {
+    void this.loadProfile();
+  }
+
+  protected async loadProfile(): Promise<void> {
+    this.loading.set(true);
+    this.profileError.set('');
+    try {
+      this.profile.set(await this.profileApi.getCurrentProfile());
+    } catch (error) {
+      this.profileError.set(
+        getApiErrorMessage(error, 'Impossible de charger votre profil.'),
+      );
+    } finally {
+      this.loading.set(false);
+    }
+  }
+
+  protected setTheme(value: string): void {
+    if (value === 'light') this.theme.setPreference('light');
+    else if (value === 'dark') this.theme.setPreference('dark');
+    else if (value === 'system') this.theme.setPreference('system');
+  }
+
+  protected initials(name: string): string {
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part.charAt(0))
+      .join('')
+      .toUpperCase();
+  }
+
+  protected async submitPassword(): Promise<void> {
+    this.passwordError.set('');
+    this.passwordSuccess.set('');
+
+    if (this.newPassword !== this.confirmPassword) {
+      this.passwordError.set('Les deux nouveaux mots de passe ne correspondent pas.');
+      return;
+    }
+
+    this.passwordLoading.set(true);
+    try {
+      await this.authFacade.changePassword(
+        this.currentPassword,
+        this.newPassword,
+      );
+      this.currentPassword = '';
+      this.newPassword = '';
+      this.confirmPassword = '';
+      this.passwordSuccess.set('Votre mot de passe a été modifié avec succès.');
+      const currentProfile = this.profile();
+      if (currentProfile) {
+        this.profile.set({ ...currentProfile, mustChangePassword: false });
+      }
+    } catch (error) {
+      this.passwordError.set(
+        getApiErrorMessage(error, 'La modification du mot de passe a échoué.'),
+      );
+    } finally {
+      this.passwordLoading.set(false);
+    }
+  }
+}
