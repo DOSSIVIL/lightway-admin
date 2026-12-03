@@ -1,91 +1,142 @@
 <main class="auth-page">
-  <div class="auth-topline">
+  <section class="brand-panel">
     <a class="auth-brand" routerLink="/login" aria-label="LightWay administration">
       <img src="/lightway-logo.jpg" alt="" />
-      <span><strong>LightWay</strong><small>ADMINISTRATION</small></span>
+      <span>LightWay</span>
     </a>
-    <button
-      class="theme-toggle"
-      type="button"
-      [attr.aria-label]="theme.theme() === 'dark' ? 'Activer le thème clair' : 'Activer le thème sombre'"
-      (click)="theme.toggle()"
-    >
-      <span class="material-symbols-outlined" aria-hidden="true">
-        {{ theme.theme() === 'dark' ? 'light_mode' : 'dark_mode' }}
+
+    <div class="brand-message">
+      <span class="brand-kicker">
+        <span class="material-symbols-outlined" aria-hidden="true">route</span>
+        Navigation &amp; sécurité routière
       </span>
-    </button>
-  </div>
-
-  <section class="auth-card">
-    <div class="auth-emblem">
-      <span class="material-symbols-outlined" aria-hidden="true">lock_person</span>
+      <h1>« Roulez en sachant ce qui vous attend »</h1>
+      <p>Surveillance en temps réel des axes urbains et guidage contextuel pour tous les temps.</p>
     </div>
-    <p class="eyebrow">ESPACE SÉCURISÉ</p>
-    <h1>Bon retour</h1>
-    <p class="auth-description">Connectez-vous à votre espace d’administration.</p>
 
-    @if (errorMessage()) {
-      <div class="auth-error" role="alert">
-        <span class="material-symbols-outlined" aria-hidden="true">error</span>
-        {{ errorMessage() }}
-      </div>
-    }
+    <div class="road-illustration" aria-hidden="true">
+      <svg viewBox="0 0 520 180" preserveAspectRatio="none">
+        <path class="road-surface" d="M170 0h180l170 180H0z" />
+        <path class="road-edge" d="M170 0 0 180M350 0l170 180" />
+        <path class="road-lane" d="M205 0 65 180M315 0l140 180" />
+        <path class="road-center" d="M260 15v20m0 22v20m0 22v20m0 22v20" />
+      </svg>
+    </div>
 
-    <form (ngSubmit)="submit()">
-      <label class="auth-field">
-        <span>Adresse email</span>
-        <span class="input-wrap">
-          <span class="material-symbols-outlined" aria-hidden="true">mail</span>
-          <input
-            type="email"
-            name="email"
-            [(ngModel)]="email"
-            placeholder="nom@lightway.cm"
-            autocomplete="username"
-            required
-          />
-        </span>
-      </label>
-      <label class="auth-field">
-        <span>Mot de passe</span>
-        <span class="input-wrap">
-          <span class="material-symbols-outlined" aria-hidden="true">key</span>
-          <input
-            [type]="showPassword ? 'text' : 'password'"
-            name="password"
-            [(ngModel)]="password"
-            placeholder="Votre mot de passe"
-            autocomplete="current-password"
-            required
-          />
-          <button
-            class="password-toggle"
-            type="button"
-            [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
-            (click)="showPassword = !showPassword"
-          >
-            <span class="material-symbols-outlined" aria-hidden="true">
-              {{ showPassword ? 'visibility_off' : 'visibility' }}
-            </span>
-          </button>
-        </span>
-      </label>
-      <button class="submit-button" type="submit" [disabled]="loading()">
-        @if (loading()) {
-          <span class="loader" aria-hidden="true"></span>
-          Connexion…
-        } @else {
-          Se connecter
-          <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span>
-        }
-      </button>
-    </form>
-
-    <div class="auth-security">
-      <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
-      Connexion protégée par LightWay Cameroon
+    <div class="brand-footer">
+      <span class="system-state"><i></i>Système opérationnel</span>
+      <span>LightWay Admin Suite</span>
     </div>
   </section>
 
-  <footer class="auth-footer">© {{ year }} LightWay Cameroon · Plateforme de gestion des services routiers</footer>
+  <section class="login-panel">
+    <section class="auth-card" aria-labelledby="login-title">
+      <p class="eyebrow">LIGHTWAY CAMEROON</p>
+      <h2 id="login-title">Espace d’administration</h2>
+      <p class="auth-description">Connectez-vous pour accéder à votre espace sécurisé.</p>
+
+      @if (errorMessage()) {
+        <div class="auth-error" role="alert">
+          <span class="material-symbols-outlined" aria-hidden="true">error</span>
+          {{ errorMessage() }}
+        </div>
+      }
+
+      @if (resetMessage()) {
+        <div class="auth-success" role="status">{{ resetMessage() }}</div>
+      }
+
+      @if (resetMode()) {
+        <form (ngSubmit)="requestPasswordReset()">
+          <p class="reset-intro">Saisissez votre adresse e-mail. Si elle est associée à un compte, nous vous enverrons un lien de réinitialisation.</p>
+          <label class="auth-field">
+            <span>Adresse e-mail</span>
+            <span class="input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+              <input
+                type="email"
+                name="resetEmail"
+                [(ngModel)]="email"
+                placeholder="nom@lightway.cm"
+                autocomplete="email"
+                required
+              />
+            </span>
+          </label>
+          <button class="submit-button" type="submit" [disabled]="loading()">
+            @if (loading()) { Envoi en cours… } @else { Envoyer le lien }
+          </button>
+          <button class="text-button" type="button" (click)="showLogin()">Retour à la connexion</button>
+        </form>
+      } @else {
+        <form (ngSubmit)="submit()">
+          <label class="auth-field">
+            <span>Adresse e-mail</span>
+            <span class="input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">mail</span>
+              <input
+                type="email"
+                name="email"
+                [(ngModel)]="email"
+                placeholder="nom@lightway.cm"
+                autocomplete="username"
+                required
+              />
+            </span>
+          </label>
+          <label class="auth-field">
+            <span>Mot de passe</span>
+            <span class="input-wrap">
+              <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+              <input
+                [type]="showPassword ? 'text' : 'password'"
+                name="password"
+                [(ngModel)]="password"
+                placeholder="Votre mot de passe"
+                autocomplete="current-password"
+                required
+              />
+              <button
+                class="password-toggle"
+                type="button"
+                [attr.aria-label]="showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                (click)="showPassword = !showPassword"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">
+                  {{ showPassword ? 'visibility_off' : 'visibility' }}
+                </span>
+              </button>
+            </span>
+          </label>
+          <button class="forgot-link" type="button" (click)="showPasswordReset()">
+            Mot de passe oublié ?
+          </button>
+          <button class="submit-button" type="submit" [disabled]="loading()">
+            @if (loading()) {
+              <span class="loader" aria-hidden="true"></span>
+              Connexion…
+            } @else {
+              Se connecter
+            }
+          </button>
+        </form>
+
+        <div class="auth-divider"><span>ou continuer avec</span></div>
+        <button class="google-button" type="button" (click)="loginWithGoogle()" [disabled]="loading()">
+          <svg class="google-mark" viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.75 7.18l7.73 6C44.43 38.05 46.98 31.95 46.98 24.55z"/>
+            <path fill="#FBBC05" d="M10.53 28.59A14.4 14.4 0 0 1 9.75 24c0-1.59.27-3.13.76-4.59l-7.98-6.2A23.9 23.9 0 0 0 0 24c0 3.87.93 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.91-5.8l-7.73-6c-2.14 1.45-4.89 2.3-8.18 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+          Continuer avec Google
+        </button>
+      }
+
+      <div class="auth-security">
+        <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+        Connexion protégée par LightWay Cameroon
+      </div>
+    </section>
+  </section>
 </main>

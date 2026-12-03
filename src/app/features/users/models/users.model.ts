@@ -1,4 +1,15 @@
 export type UserStatus = 'PENDING' | 'ACTIVE' | 'SUSPENDED';
+export type RegistrationPeriod = 'day' | 'week' | 'month';
+
+export interface UserRegistrationPoint {
+  period: string;
+  count: number;
+}
+
+export interface UserRegistrationStats {
+  period: RegistrationPeriod;
+  data: UserRegistrationPoint[];
+}
 
 export interface UserRole {
   code: string;

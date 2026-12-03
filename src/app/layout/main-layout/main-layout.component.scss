@@ -96,7 +96,7 @@
   }
 
   .nav-scrim.visible {
-    background: rgb(3 14 30 / 48%);
+    background: var(--sidebar-scrim);
     border: 0;
     display: block;
     inset: 0;

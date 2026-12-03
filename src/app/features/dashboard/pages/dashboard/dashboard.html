@@ -1,59 +1,157 @@
-<section class="welcome-banner">
-  <div class="welcome-copy">
-    <p class="eyebrow">TABLEAU DE BORD</p>
-    <h1>Bonjour, {{ administratorName }}</h1>
-    <p>Voici un aperçu de la gestion des comptes LightWay Cameroon.</p>
-  </div>
-  <div class="welcome-date">
-    <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
-    <span>{{ date | date: 'EEEE d MMMM yyyy' }}</span>
-  </div>
-  <div class="banner-decoration" aria-hidden="true">
-    <span class="material-symbols-outlined">route</span>
-  </div>
+<section class="dashboard-top" aria-label="Accueil et répartition des comptes">
+  <article class="welcome-banner">
+    <div class="welcome-date">
+      <span class="material-symbols-outlined" aria-hidden="true">calendar_month</span>
+      <span>{{ formattedDate }}</span>
+    </div>
+    <div class="welcome-copy">
+      <p class="eyebrow">VOTRE ESPACE DE PILOTAGE</p>
+      <h1>Bonjour, {{ administratorName }}</h1>
+      <p>Retrouvez en un coup d’œil l’activité de votre espace LightWay Cameroon.</p>
+      <a class="welcome-action" routerLink="/users">
+        <span class="material-symbols-outlined" aria-hidden="true">group_add</span>
+        Gérer les utilisateurs
+      </a>
+    </div>
+    <div class="banner-decoration" aria-hidden="true">
+      <span class="material-symbols-outlined">route</span>
+    </div>
+  </article>
+
+  <article class="panel status-panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Répartition des comptes</h2>
+        <p>État actuel des utilisateurs</p>
+      </div>
+      <span class="panel-heading-icon material-symbols-outlined" aria-hidden="true">donut_large</span>
+    </div>
+    <div class="status-chart">
+      <div class="donut-wrap">
+        <canvas
+          baseChart
+          [data]="statusChartData()"
+          [options]="statusChartOptions()"
+          [type]="'doughnut'"
+          aria-label="Répartition des utilisateurs par statut"
+          role="img"
+        ></canvas>
+        <div class="donut-total" aria-hidden="true">
+          @if (vm.loading()) {
+            <span class="donut-skeleton"></span>
+          } @else {
+            <strong>{{ vm.overview()?.totalUsers ?? '—' }}</strong>
+            <span>comptes</span>
+          }
+        </div>
+      </div>
+      <ul class="status-legend" aria-label="Légende des statuts">
+        <li><span class="legend-dot legend-active"></span><span>Actifs</span><strong>{{ vm.overview()?.activeUsers ?? '—' }}</strong></li>
+        <li><span class="legend-dot legend-pending"></span><span>En attente</span><strong>{{ vm.overview()?.pendingUsers ?? '—' }}</strong></li>
+        <li><span class="legend-dot legend-suspended"></span><span>Suspendus</span><strong>{{ vm.overview()?.suspendedUsers ?? '—' }}</strong></li>
+      </ul>
+    </div>
+    <p class="chart-note">Le graphique en anneau facilite la comparaison des statuts et affiche le total au centre.</p>
+  </article>
 </section>
 
-<section class="metrics-grid" aria-label="Statistiques utilisateurs">
+<section class="metrics-grid" aria-label="Indicateurs utilisateurs">
   <article class="metric-card">
-    <div class="metric-top">
-      <span class="metric-icon total-icon material-symbols-outlined" aria-hidden="true">groups</span>
-      <span class="metric-caption">Tous comptes</span>
-    </div>
+    <span class="metric-icon total-icon material-symbols-outlined" aria-hidden="true">groups</span>
     <strong class="metric-value">
       @if (vm.loading()) { <span class="metric-skeleton"></span> } @else { {{ vm.overview()?.totalUsers ?? '—' }} }
     </strong>
-    <span class="metric-footnote">Comptes enregistrés</span>
+    <span class="metric-caption">Tous les comptes</span>
+    <span class="metric-footnote">Utilisateurs enregistrés</span>
   </article>
   <article class="metric-card">
-    <div class="metric-top">
-      <span class="metric-icon active-icon material-symbols-outlined" aria-hidden="true">person_check</span>
-      <span class="metric-caption">Actifs</span>
-    </div>
+    <span class="metric-icon active-icon material-symbols-outlined" aria-hidden="true">person_check</span>
     <strong class="metric-value">
       @if (vm.loading()) { <span class="metric-skeleton"></span> } @else { {{ vm.overview()?.activeUsers ?? '—' }} }
     </strong>
+    <span class="metric-caption">Comptes actifs</span>
     <span class="metric-footnote">Accès autorisé</span>
   </article>
   <article class="metric-card">
-    <div class="metric-top">
-      <span class="metric-icon pending-icon material-symbols-outlined" aria-hidden="true">hourglass_top</span>
-      <span class="metric-caption">En attente</span>
-    </div>
+    <span class="metric-icon pending-icon material-symbols-outlined" aria-hidden="true">hourglass_top</span>
     <strong class="metric-value">
       @if (vm.loading()) { <span class="metric-skeleton"></span> } @else { {{ vm.overview()?.pendingUsers ?? '—' }} }
     </strong>
+    <span class="metric-caption">En attente</span>
     <span class="metric-footnote">Première connexion à effectuer</span>
   </article>
   <article class="metric-card">
-    <div class="metric-top">
-      <span class="metric-icon suspended-icon material-symbols-outlined" aria-hidden="true">person_off</span>
-      <span class="metric-caption">Suspendus</span>
-    </div>
+    <span class="metric-icon suspended-icon material-symbols-outlined" aria-hidden="true">person_off</span>
     <strong class="metric-value">
       @if (vm.loading()) { <span class="metric-skeleton"></span> } @else { {{ vm.overview()?.suspendedUsers ?? '—' }} }
     </strong>
+    <span class="metric-caption">Comptes suspendus</span>
     <span class="metric-footnote">Accès temporairement bloqué</span>
   </article>
+</section>
+
+<section class="panel history-panel" aria-labelledby="history-title">
+  <div class="history-heading">
+    <div class="history-title">
+      <span class="history-icon material-symbols-outlined" aria-hidden="true">show_chart</span>
+      <div>
+        <h2 id="history-title">Évolution des créations</h2>
+        <p>Comptes encore présents, regroupés selon leur date de création</p>
+      </div>
+    </div>
+    <div class="history-actions">
+      <label class="period-control">
+        <span>Période</span>
+        <select
+          [value]="vm.registrationPeriod()"
+          (change)="changeRegistrationPeriod($event)"
+          aria-label="Période d’affichage des créations"
+        >
+          <option value="day">14 derniers jours</option>
+          <option value="week">12 dernières semaines</option>
+          <option value="month">12 derniers mois</option>
+        </select>
+      </label>
+      <button
+        class="button button-primary export-button"
+        type="button"
+        [disabled]="exporting()"
+        (click)="exportRegistrationData()"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">
+          {{ exporting() ? 'progress_activity' : 'download' }}
+        </span>
+        {{ exporting() ? 'Préparation…' : 'Exporter Excel' }}
+      </button>
+    </div>
+  </div>
+  @if (exportError()) {
+    <p class="export-error" role="alert">{{ exportError() }}</p>
+  }
+  <div class="registration-chart" [attr.aria-busy]="vm.registrationLoading()">
+    @if (vm.registrationError()) {
+      <div class="history-error" role="alert">
+        <span>{{ vm.registrationError() }}</span>
+        <button class="text-button" type="button" (click)="vm.loadRegistrationStats()">Réessayer</button>
+      </div>
+    } @else {
+      <div class="registration-canvas">
+        <canvas
+          baseChart
+          [data]="registrationChartData()"
+          [options]="registrationChartOptions()"
+          [type]="'line'"
+          aria-label="Nombre de comptes créés par période"
+          role="img"
+        ></canvas>
+      </div>
+      @if (vm.registrationLoading()) {
+        <div class="history-loading" role="status">Chargement de l’historique…</div>
+      } @else if (!hasRegistrationData()) {
+        <div class="history-empty">Aucune création de compte sur cette période.</div>
+      }
+    }
+  </div>
 </section>
 
 @if (vm.error()) {

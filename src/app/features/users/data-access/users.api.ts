@@ -3,8 +3,10 @@ import { inject, Injectable } from '@angular/core';
 import { environment } from '../../../../environments/environment';
 import type {
   CreateUserRequest,
+  RegistrationPeriod,
   RoleRecord,
   UpdateUserRequest,
+  UserRegistrationStats,
   UserRecord,
   UserStatus,
   UsersPage,
@@ -32,8 +34,22 @@ export class UsersApi {
     return this.http.get<UsersPage>(`${this.baseUrl}/users`, { params });
   }
 
-  getById(id: string) {
-    return this.http.get<UserRecord>(`${this.baseUrl}/users/${id}`);
+  getRegistrationStats(period: RegistrationPeriod) {
+    return this.http.get<UserRegistrationStats>(
+      `${this.baseUrl}/users/analytics/registrations`,
+      { params: new HttpParams().set('period', period) },
+    );
+  }
+
+  exportRegistrationWorkbook(period: RegistrationPeriod) {
+    const responseType = 'blob' as const;
+    return this.http.get(
+      `${this.baseUrl}/users/analytics/registrations/export`,
+      {
+        params: new HttpParams().set('period', period),
+        responseType,
+      },
+    );
   }
 
   getRoles() {

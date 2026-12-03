@@ -37,6 +37,7 @@
       routerLink="/dashboard"
       routerLinkActive="active"
       [routerLinkActiveOptions]="{ exact: true }"
+      ariaCurrentWhenActive="page"
       title="Tableau de bord"
       (click)="closeSidebar.emit()"
     >
@@ -47,6 +48,7 @@
       class="nav-link"
       routerLink="/users"
       routerLinkActive="active"
+      ariaCurrentWhenActive="page"
       title="Utilisateurs"
       (click)="closeSidebar.emit()"
     >
@@ -57,6 +59,7 @@
       class="nav-link"
       routerLink="/roles"
       routerLinkActive="active"
+      ariaCurrentWhenActive="page"
       title="Rôles et permissions"
       (click)="closeSidebar.emit()"
     >
@@ -67,6 +70,7 @@
       class="nav-link"
       routerLink="/settings"
       routerLinkActive="active"
+      ariaCurrentWhenActive="page"
       title="Paramètres"
       (click)="closeSidebar.emit()"
     >

@@ -1,6 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { forkJoin, map } from 'rxjs';
 import { UsersApi } from '../../users/data-access/users.api';
+import type { RegistrationPeriod } from '../../users/models/users.model';
 import type { DashboardOverview } from '../models/dashboard.model';
 
 @Injectable({ providedIn: 'root' })
@@ -24,5 +25,13 @@ export class DashboardApi {
         }),
       ),
     );
+  }
+
+  getRegistrationStats(period: RegistrationPeriod) {
+    return this.usersApi.getRegistrationStats(period);
+  }
+
+  exportRegistrationWorkbook(period: RegistrationPeriod) {
+    return this.usersApi.exportRegistrationWorkbook(period);
   }
 }
