@@ -129,6 +129,37 @@ export class UsersFacade {
     );
   }
 
+  /**
+   * Remplace le rôle d'un compte : attribue le nouveau rôle PUIS retire
+   * l'ancien (le backend exige au moins un rôle par compte).
+   */
+  async changeRole(user: UserRecord, from: RoleRecord | undefined, to: RoleRecord): Promise<boolean> {
+    this.saving.set(true);
+    try {
+      await firstValueFrom(this.api.assignRole(user.id, to.code));
+      if (from && from.code !== to.code) {
+        try {
+          await firstValueFrom(this.api.revokeRole(user.id, from.id));
+        } catch (error) {
+          this.notifications.error(
+            `Le rôle ${to.label} a été ajouté, mais l’ancien rôle (${from.label}) n’a pas pu être retiré : ${getApiErrorMessage(error)}`,
+          );
+          await this.load();
+          return false;
+        }
+      }
+      this.notifications.success(`Rôle modifié : ${to.label}.`);
+      await this.load();
+      return true;
+    } catch (error) {
+      this.notifications.error(getApiErrorMessage(error));
+      await this.load();
+      return false;
+    } finally {
+      this.saving.set(false);
+    }
+  }
+
   async revokeRole(user: UserRecord, roleId: string): Promise<boolean> {
     this.saving.set(true);
     try {

@@ -1,0 +1,65 @@
+<section class="page-heading">
+  <p class="eyebrow">CONSOLE / MON PROFIL</p>
+  <h1>Mon profil</h1>
+</section>
+
+<section class="identity-card">
+  <span class="avatar" aria-hidden="true">
+    {{ initials() }}
+    <span class="online"></span>
+  </span>
+  <div class="identity">
+    <div class="identity-top">
+      <h2>{{ name() }}</h2>
+      @for (role of roleLabels(); track role) {
+        <span class="role-badge">
+          <span class="material-symbols-outlined" aria-hidden="true">verified_user</span>
+          {{ role }}
+        </span>
+      } @empty {
+        <span class="role-badge muted">Aucun rôle</span>
+      }
+    </div>
+    <p class="email">{{ email() }}</p>
+    @if (user()?.lastLoginAt; as last) {
+      <p class="last-login">
+        <span class="material-symbols-outlined" aria-hidden="true">schedule</span>
+        Dernière connexion : {{ last | date: 'd MMMM y à HH:mm' }}
+      </p>
+    }
+  </div>
+</section>
+
+<section class="shortcuts">
+  <a class="shortcut" routerLink="/change-password">
+    <span class="shortcut-icon orange material-symbols-outlined" aria-hidden="true">lock_reset</span>
+    <span>
+      <strong>Changer mon mot de passe</strong>
+      <small>Sécurité du compte</small>
+    </span>
+    <span class="material-symbols-outlined chevron" aria-hidden="true">arrow_forward</span>
+  </a>
+</section>
+
+<section class="permissions-card" aria-labelledby="my-permissions">
+  <h2 id="my-permissions">Mes permissions</h2>
+  <p class="hint">Elles viennent de votre rôle. Si votre rôle change, elles se mettent à jour à votre prochaine connexion.</p>
+  @for (group of permissionGroups(); track group.label) {
+    <div class="perm-group">
+      <p class="perm-domain">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ group.icon }}</span>
+        {{ group.label }}
+      </p>
+      <ul>
+        @for (permission of group.permissions; track permission) {
+          <li>
+            <span class="material-symbols-outlined" aria-hidden="true">check</span>
+            {{ permission }}
+          </li>
+        }
+      </ul>
+    </div>
+  } @empty {
+    <p class="muted">Aucune permission pour le moment.</p>
+  }
+</section>

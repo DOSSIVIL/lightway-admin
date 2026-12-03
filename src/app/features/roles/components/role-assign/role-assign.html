@@ -1,0 +1,143 @@
+<section class="panel" aria-labelledby="assign-title">
+  <header class="panel-head">
+    <div>
+      <h2 id="assign-title">Comptes existants</h2>
+      <p>
+        Choisissez une personne puis son nouveau rôle. Les comptes
+        <strong>administrateurs</strong> ne peuvent pas être modifiés.
+      </p>
+    </div>
+    <span class="total">{{ users.meta().total }} compte{{ users.meta().total > 1 ? 's' : '' }}</span>
+  </header>
+
+  <div class="filters">
+    <label class="search">
+      <span class="material-symbols-outlined" aria-hidden="true">search</span>
+      <span class="sr-only">Rechercher un compte</span>
+      <input
+        type="search"
+        name="search"
+        placeholder="Nom ou adresse e-mail"
+        autocomplete="off"
+        [ngModel]="search()"
+        (ngModelChange)="onSearch($event)"
+      />
+    </label>
+    <label class="role-filter">
+      <span class="sr-only">Filtrer par rôle</span>
+      <select name="roleFilter" [ngModel]="roleFilter()" (ngModelChange)="onRoleFilter($event)">
+        <option value="">Tous les rôles</option>
+        @for (role of allRoles(); track role.code) {
+          <option [value]="role.code">{{ role.label }}</option>
+        }
+      </select>
+    </label>
+  </div>
+
+  @if (users.error()) {
+    <div class="message error" role="alert">
+      <span class="material-symbols-outlined" aria-hidden="true">error</span>
+      <span>{{ users.error() }}</span>
+      <button class="button button-secondary" type="button" (click)="users.load()">Réessayer</button>
+    </div>
+  } @else if (users.loading() && users.users().length === 0) {
+    <div class="message"><span class="loader" aria-hidden="true"></span> Chargement des comptes…</div>
+  } @else if (users.users().length === 0) {
+    <div class="message">
+      <span class="material-symbols-outlined" aria-hidden="true">person_search</span>
+      Aucun compte ne correspond à votre recherche.
+    </div>
+  } @else {
+    <ul class="accounts" [class.busy]="users.loading()" aria-label="Comptes">
+      @for (user of users.users(); track user.id) {
+        @let lock = lockReason(user);
+        <li class="account" [class.locked]="lock">
+          <div class="identity">
+            <span class="avatar" [class.admin]="isProtected(user)" aria-hidden="true">{{ initials(user) }}</span>
+            <div class="names">
+              <strong>{{ user.name }}</strong>
+              <span>{{ user.email }}</span>
+            </div>
+          </div>
+
+          <div class="roles" aria-label="Rôles">
+            @for (role of sortedRoles(user); track role.code) {
+              <span class="chip" [class.chip-admin]="role.level >= 80">{{ role.label }}</span>
+            } @empty {
+              <span class="chip chip-empty">Aucun rôle</span>
+            }
+          </div>
+
+          <span class="status" [attr.data-status]="user.status">
+            <span class="dot" aria-hidden="true"></span>{{ statusLabel(user.status) }}
+          </span>
+
+          <div class="action">
+            @if (lock) {
+              <span class="lock" [title]="lock">
+                <span class="material-symbols-outlined" aria-hidden="true">lock</span>
+                <span class="lock-text">{{ lock }}</span>
+              </span>
+            } @else {
+              <button
+                class="button button-secondary change"
+                type="button"
+                [disabled]="users.saving()"
+                [attr.aria-label]="'Changer le rôle de ' + user.name"
+                (click)="open(user)"
+              >
+                <span class="material-symbols-outlined" aria-hidden="true">manage_accounts</span>
+                Changer le rôle
+              </button>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+
+    @if (users.meta().totalPages > 1) {
+      <nav class="pagination" aria-label="Pagination des comptes">
+        <button
+          class="icon-button"
+          type="button"
+          aria-label="Page précédente"
+          [disabled]="users.meta().page <= 1 || users.loading()"
+          (click)="users.goToPage(users.meta().page - 1)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_left</span>
+        </button>
+        @for (page of pages(); track page) {
+          <button
+            class="page"
+            type="button"
+            [class.current]="page === users.meta().page"
+            [attr.aria-current]="page === users.meta().page ? 'page' : null"
+            [disabled]="users.loading()"
+            (click)="users.goToPage(page)"
+          >
+            {{ page }}
+          </button>
+        }
+        <button
+          class="icon-button"
+          type="button"
+          aria-label="Page suivante"
+          [disabled]="users.meta().page >= users.meta().totalPages || users.loading()"
+          (click)="users.goToPage(users.meta().page + 1)"
+        >
+          <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span>
+        </button>
+      </nav>
+    }
+  }
+</section>
+
+@if (target(); as user) {
+  <lw-role-change-dialog
+    [user]="user"
+    [roles]="dialogRoles()"
+    [saving]="users.saving()"
+    (confirmed)="confirm($event)"
+    (closed)="target.set(null)"
+  />
+}

@@ -1,0 +1,203 @@
+<form class="create-layout" novalidate (ngSubmit)="submit()">
+  <!-- ── Identité et poids ── -->
+  <section class="card identity" aria-labelledby="create-identity-title">
+    <header class="card-head">
+      <span class="step">1</span>
+      <div>
+        <h2 id="create-identity-title">Identité du rôle</h2>
+        <p>Le nom affiché dans l’administration et son code technique.</p>
+      </div>
+    </header>
+
+    <label class="field">
+      <span class="field-name">Nom du rôle <em>*</em></span>
+      <input
+        type="text"
+        name="label"
+        maxlength="100"
+        autocomplete="off"
+        placeholder="Ex. Agent de voirie"
+        [ngModel]="label()"
+        (ngModelChange)="onLabel($event)"
+        [attr.aria-invalid]="submitted() && !!errors().label"
+        aria-describedby="err-label"
+      />
+      @if (submitted() && errors().label) {
+        <span class="field-error" id="err-label">{{ errors().label }}</span>
+      }
+    </label>
+
+    <label class="field">
+      <span class="field-name">Code technique <em>*</em></span>
+      <input
+        class="mono"
+        type="text"
+        name="code"
+        maxlength="50"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="AGENT_DE_VOIRIE"
+        [ngModel]="code()"
+        (ngModelChange)="onCode($event)"
+        [attr.aria-invalid]="(submitted() || codeTouched()) && !!errors().code"
+        aria-describedby="hint-code err-code"
+      />
+      @if ((submitted() || codeTouched()) && errors().code) {
+        <span class="field-error" id="err-code">{{ errors().code }}</span>
+      } @else {
+        <span class="field-hint" id="hint-code">Rempli à partir du nom. Il ne pourra plus changer ensuite.</span>
+      }
+    </label>
+
+    <label class="field">
+      <span class="field-name">Description</span>
+      <textarea
+        name="description"
+        rows="3"
+        maxlength="1000"
+        placeholder="À quoi sert ce rôle ? Qui va le recevoir ?"
+        [ngModel]="description()"
+        (ngModelChange)="description.set($event)"
+      ></textarea>
+    </label>
+
+    <div class="field">
+      <div class="level-head">
+        <span class="field-name" id="level-label">Poids dans le système <em>*</em></span>
+        <span class="tier" [attr.data-tone]="tier().tone">{{ tier().label }}</span>
+      </div>
+      <div class="level-row">
+        <input
+          class="level-range"
+          type="range"
+          name="levelRange"
+          [min]="LEVEL_MIN"
+          [max]="LEVEL_MAX"
+          step="1"
+          aria-labelledby="level-label"
+          [style.--fill]="levelPercent() + '%'"
+          [ngModel]="level()"
+          (ngModelChange)="onLevel($event)"
+        />
+        <input
+          class="level-number"
+          type="number"
+          name="levelNumber"
+          inputmode="numeric"
+          [min]="LEVEL_MIN"
+          [max]="LEVEL_MAX"
+          aria-labelledby="level-label"
+          [ngModel]="level()"
+          (ngModelChange)="onLevel($event)"
+        />
+      </div>
+      <div class="ticks" aria-hidden="true">
+        @for (tick of ticks; track tick) {
+          <span [style.left]="((tick - LEVEL_MIN) / (LEVEL_MAX - LEVEL_MIN)) * 100 + '%'">{{ tick }}</span>
+        }
+      </div>
+      @if (errors().level) {
+        <span class="field-error">{{ errors().level }}</span>
+      } @else {
+        <span class="field-hint">
+          Plus le poids est élevé, plus le rôle est haut dans la hiérarchie
+          (Conducteur 10 · Partenaire 30 · Mairie 50 · Autorité 60 · Admin 80 · Super admin 100).
+        </span>
+      }
+    </div>
+  </section>
+
+  <!-- ── Permissions ── -->
+  <section class="card perms" aria-labelledby="create-perms-title">
+    <header class="card-head">
+      <span class="step">2</span>
+      <div>
+        <h2 id="create-perms-title">Permissions</h2>
+        <p>Ce que les personnes ayant ce rôle pourront faire.</p>
+      </div>
+      <span class="count" [class.zero]="permissions().size === 0">{{ permissions().size }}</span>
+    </header>
+
+    @if (templates().length) {
+      <label class="field template">
+        <span class="field-name">Partir des droits d’un rôle existant</span>
+        <select name="template" (change)="startFrom($any($event.target).value); $any($event.target).value = ''">
+          <option value="">— Choisir un rôle —</option>
+          @for (role of templates(); track role.id) {
+            <option [value]="role.code">{{ role.label }} ({{ role.permissions.length }} droits)</option>
+          }
+        </select>
+      </label>
+    }
+
+    @if (submitted() && errors().permissions) {
+      <p class="field-error block" role="alert">{{ errors().permissions }}</p>
+    }
+
+    <div class="groups">
+      @for (group of groups(); track group.domain.key) {
+        <div class="group" [class.open]="isOpen(group)">
+          <div class="group-head">
+            <button
+              type="button"
+              class="group-toggle"
+              [attr.aria-expanded]="isOpen(group)"
+              [attr.aria-controls]="'grp-' + group.domain.key"
+              (click)="toggleOpen(group)"
+            >
+              <span class="material-symbols-outlined icon" aria-hidden="true">{{ group.domain.icon }}</span>
+              <span class="group-name">{{ group.domain.label.replace('Domaine ', '') }}</span>
+              <span class="group-count" [class.some]="groupCount(group) > 0">
+                {{ groupCount(group) }}/{{ group.rows.length }}
+              </span>
+              <span class="material-symbols-outlined chevron" aria-hidden="true">expand_more</span>
+            </button>
+            <button type="button" class="link" (click)="toggleGroup(group)">
+              {{ groupCount(group) === group.rows.length ? 'Aucun' : 'Tous' }}
+            </button>
+          </div>
+          @if (isOpen(group)) {
+            <ul class="rows" [id]="'grp-' + group.domain.key">
+              @for (row of group.rows; track row.code) {
+                <li>
+                  <label class="perm" [class.disabled]="!canGrant(row.code)" [title]="canGrant(row.code) ? row.code : 'Votre compte n’a pas ce droit : vous ne pouvez pas le donner.'">
+                    <input
+                      type="checkbox"
+                      [name]="'perm-' + row.code"
+                      [checked]="permissions().has(row.code)"
+                      [disabled]="!canGrant(row.code)"
+                      (change)="toggle(row.code)"
+                    />
+                    <span class="perm-text">
+                      <span>{{ row.label }}</span>
+                      <code>{{ row.code }}</code>
+                    </span>
+                  </label>
+                </li>
+              }
+            </ul>
+          }
+        </div>
+      }
+    </div>
+  </section>
+
+  <!-- ── Barre d'actions ── -->
+  <div class="actions-bar">
+    <p class="summary">
+      @if (label().trim()) {
+        <strong>{{ label().trim() }}</strong> · poids {{ level() }} ·
+      }
+      {{ permissions().size }} permission{{ permissions().size > 1 ? 's' : '' }}
+    </p>
+    <div class="actions">
+      <button class="button button-secondary" type="button" [disabled]="vm.saving()" (click)="reset()">
+        Effacer
+      </button>
+      <button class="button button-primary" type="submit" [disabled]="vm.saving() || (submitted() && !valid())">
+        <span class="material-symbols-outlined" aria-hidden="true">add_moderator</span>
+        {{ vm.saving() ? 'Création…' : 'Créer le rôle' }}
+      </button>
+    </div>
+  </div>
+</form>

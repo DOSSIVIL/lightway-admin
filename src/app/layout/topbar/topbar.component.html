@@ -129,6 +129,14 @@
           </div>
           <a
             class="profile-menu-item"
+            routerLink="/profile"
+            (click)="profileMenuOpen.set(false)"
+          >
+            <span class="material-symbols-outlined" aria-hidden="true">person</span>
+            Mon profil
+          </a>
+          <a
+            class="profile-menu-item"
             routerLink="/settings"
             (click)="profileMenuOpen.set(false)"
           >
